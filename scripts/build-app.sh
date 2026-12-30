@@ -22,6 +22,13 @@ if [[ "${PITH_NO_INSTALL:-0}" == "1" ]]; then
     INSTALL_TO_APPLICATIONS=0
 fi
 
+# Keep heavy compiler caches (~300 MB of Rust rlibs & macOS SDK .pcm modules) in ~/Library/Caches
+# (just like Xcode DerivedData), keeping the project repo directory under ~5 MB with fast incremental builds.
+BUILD_CACHE_ROOT="${PITH_BUILD_CACHE_DIR:-${HOME}/Library/Caches/Pith-Build}"
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-${BUILD_CACHE_ROOT}/cargo-target}"
+SWIFT_SCRATCH_DIR="${PITH_SWIFT_SCRATCH_DIR:-${BUILD_CACHE_ROOT}/swift-build}"
+mkdir -p "${CARGO_TARGET_DIR}" "${SWIFT_SCRATCH_DIR}"
+
 STAGE_DIR="$(mktemp -d "${TMPDIR:-/tmp}/pith-stage.XXXXXX")"
 APP_BUNDLE="${STAGE_DIR}/Pith.app"
 CONTENTS_DIR="${APP_BUNDLE}/Contents"
@@ -38,13 +45,11 @@ echo "==> [1/6] Building Rust release engine (pith)..."
 cargo build --release --manifest-path "${ROOT_DIR}/Cargo.toml" -p pith-cli
 
 echo "==> [2/6] Building native macOS SwiftUI/AppKit client (PithApp)..."
-swift build -c release --package-path "${ROOT_DIR}/macos/PithApp"
-SWIFT_BIN_DIR="$(swift build -c release --package-path "${ROOT_DIR}/macos/PithApp" --show-bin-path)"
+swift build -c release --package-path "${ROOT_DIR}/macos/PithApp" --scratch-path "${SWIFT_SCRATCH_DIR}"
+SWIFT_BIN_DIR="$(swift build -c release --package-path "${ROOT_DIR}/macos/PithApp" --scratch-path "${SWIFT_SCRATCH_DIR}" --show-bin-path)"
 
 # Shield compiler cache directories from macOS Spotlight indexing and Time Machine backup I/O churn
-CARGO_CACHE_DIR="${CARGO_TARGET_DIR:-${ROOT_DIR}/target}"
-SWIFT_CACHE_DIR="${ROOT_DIR}/macos/PithApp/.build"
-for cache_dir in "${CARGO_CACHE_DIR}" "${SWIFT_CACHE_DIR}" "${DIST_DIR}"; do
+for cache_dir in "${BUILD_CACHE_ROOT}" "${CARGO_TARGET_DIR}" "${SWIFT_SCRATCH_DIR}" "${DIST_DIR}"; do
     if [[ -d "${cache_dir}" ]]; then
         touch "${cache_dir}/.metadata_never_index" 2>/dev/null || true
         if [[ ! -f "${cache_dir}/CACHEDIR.TAG" ]]; then
@@ -63,7 +68,7 @@ cp "${ROOT_DIR}/macos/PithApp/Info.plist" "${CONTENTS_DIR}/Info.plist"
 printf "APPL????" > "${CONTENTS_DIR}/PkgInfo"
 
 cp "${SWIFT_BIN_DIR}/PithApp" "${MACOS_DIR}/PithApp"
-cp "${ROOT_DIR}/target/release/pith" "${HELPERS_DIR}/pith"
+cp "${CARGO_TARGET_DIR}/release/pith" "${HELPERS_DIR}/pith"
 
 chmod 755 "${MACOS_DIR}/PithApp" "${HELPERS_DIR}/pith"
 strip -x "${MACOS_DIR}/PithApp" 2>/dev/null || true

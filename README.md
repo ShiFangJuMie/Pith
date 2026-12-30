@@ -23,8 +23,8 @@
 ## 构建与运行
 
 ```bash
-# 运行全量像素无损断言与 CLI / Worker 集成测试
-cargo test --workspace
+# 运行全量像素无损断言与 CLI / Worker 集成测试（--release 复用正式版编译缓存，速度更快且免去双份依赖占用）
+cargo test --release --workspace
 
 # 一键构建 Rust 静态引擎、SwiftUI 原生客户端，签名并自动安装至 /Applications/Pith.app（若仅需构建到 dist/ 可加 --no-install）
 ./scripts/build-app.sh
