@@ -1,58 +1,135 @@
-# Pith (v1.0.0)
+# Pith
 
-**Pith** 是一款面向 macOS 的极简、纯离线、色彩安全的原生批量图片压缩工具，采用 **SwiftUI + AppKit 原生 Liquid Glass 界面 + 单一静态链接 Rust 高性能压缩引擎** 构建（完整 `.app` 包体仅 `~3.7 MB`，零外部动态库依赖、零联网、零遥测）。
+<p>
+  <img src="https://img.shields.io/badge/platform-macOS%2026%2B-000000?style=flat-square&logo=apple" alt="Platform: macOS 26+" />
+  <img src="https://img.shields.io/badge/UI-SwiftUI%20%2B%20AppKit-0A84FF?style=flat-square&logo=swift&logoColor=white" alt="SwiftUI + AppKit" />
+  <img src="https://img.shields.io/badge/engine-Rust%20(Static)-DEA584?style=flat-square&logo=rust&logoColor=black" alt="Rust Static Engine" />
+  <img src="https://img.shields.io/badge/bundle-~3.7%20MB-34C759?style=flat-square" alt="Bundle Size ~3.7 MB" />
+  <img src="https://img.shields.io/badge/privacy-100%25%20Offline-5E5CE6?style=flat-square" alt="100% Offline" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
+</p>
 
-## 核心特性
+**English** | [简体中文](README.zh-CN.md)
 
-- **双模压缩引擎（智能视觉无损 + 像素级严格无损）**
-  - **视觉无损 (`smart`)**：对标并超越 TinyPNG 的纯离线感知压缩——PNG 采用 `libimgquant` v3 OKLab 调色板量化 + `oxipng` / `Zopfli` 双阶段编码（常见截图/设计海报体积缩减 `65%~85%`）；JPEG 采用渐进式感知编码；WebP 采用 Sharp-YUV 高保真色彩编码。
-  - **严格无损 (`lossless`)**：100% 像素级不变——PNG 保持解码 RGBA 像素哈希 100% 一致（并针对 Display P3 真彩图防止索引化丢色）；JPEG 基于 `libjpeg-turbo` v3 `tj3Transform` 仅做纯无损 Huffman / Progressive 与无损 DCT 方向旋转，绝不重解码量化；无损 WebP 以 `VP8L exact=1` 重压；SVG 安全清理冗余注释、编辑器元数据与空白。
-  - **Display P3 广色域安全**：默认完整保留所有格式内嵌的 ICC 色彩配置文件，Mac 截图与设计稿零偏色。
-- **毫秒级压缩前体积预估**
-  - 拖入确认面板通过跳过像素主体的文件头结构解析（PNG `IHDR`/`PLTE` + `84×84` 边缘复杂度微缩采样、JPEG `64` 字节 `DQT` 量化表质量反推、WebP RIFF 块头与 SVG 冗余字节扫描），在 `< 2 ms` 内实时预测输出体积区间与节省比例，切换档位即时重算。
-- **全画幅「压缩前 / 压缩后」拖动分割线画质对比**
-  - 双击任意任务/历史项或点击「对比」，即可进入类 Pixelcut 全画幅左右分割线实时对比视图，支持 `1× / 2× / 4×` 像素级放大与拖拽平移检查细节；即使在「覆盖原图」模式下，也会在当前会话临时区自动保留对比快照（退出即清理）。
-- **真·macOS 原生交互工作流**
-  - 支持窗口拖放、**Dock 图标直接拖入压缩**、`⌘V` 直接粘贴剪贴板截图压缩、`⌘C` 复制结果图片、以及直接将列表行或缩略图卡片**拖出到访达 / 飞书 / Figma**。
-  - 支持 **列表视图** 与进程内 `ImageIO` 硬件加速的 **高清 Retina 缩略图网格视图** 一键切换，内置历史记录检索与失效文件检测清理。
-- **绝不损坏原图 & 拒绝隐藏磁盘黑洞**
-  - 支持「同目录生成 `_min` 副本」、「另存到指定文件夹」与「覆盖原图」三种保存模式；
-  - 所有写入遵循同目录临时文件 + `fsync` + 严格校验 `new_size < original_size` + 原子 `rename`；
-  - **零隐藏目录吞空间**：绝不向 `~/Library/Application Support` 偷偷写入备份文件；覆盖原图时默认移入系统废纸篓（支持 `⌘Z` 撤销还原），或由用户显式指定可见备份目录并支持一键清理。
+**Pith** is a minimalist, 100% offline, color-safe native batch image optimizer for macOS. Built with a **SwiftUI + AppKit Liquid Glass interface** paired with a **single statically linked Rust compression engine**, the entire `.app` bundle weighs only **`~3.7 MB`** with zero external dynamic library dependencies, zero network access, and zero telemetry.
 
-## 构建与运行
+---
+
+## Key Features
+
+- **Dual-Mode Compression Engine (Smart Perceptual + Bit-Exact Lossless)**
+  - **Smart Perceptual (`smart`)**: Offline perceptual compression matching and surpassing TinyPNG — PNG uses `libimgquant` v3 OKLab palette quantization + `oxipng` / `Zopfli` two-stage encoding (`65%–85%` size reduction on typical screenshots and posters); JPEG uses progressive perceptual encoding; WebP uses Sharp-YUV high-fidelity chroma encoding.
+  - **Bit-Exact Lossless (`lossless`)**: 100% pixel-identical output — PNG preserves exact decoded RGBA SHA-256 hashes (and guards Display P3 truecolor assets against lossy palette indexing); JPEG uses `libjpeg-turbo` v3 `tj3Transform` for pure lossless Huffman / Progressive entropy optimization and lossless DCT orientation transforms without ever decoding or requantizing pixels; lossless WebP recompresses with `VP8L exact=1`; SVG safely strips comments, editor metadata, and redundant whitespace without altering rendering semantics.
+  - **Display P3 Wide-Gamut Safety**: Embedded ICC color profiles are preserved across all formats by default — zero color shift on Mac Retina screenshots and design assets.
+- **Sub-2ms Pre-Compression Size Estimation**
+  - The drop confirmation sheet inspects file headers without decoding full pixel buffers (PNG `IHDR`/`PLTE` + `84×84` edge-complexity micro-sampling, JPEG `64`-byte `DQT` quantization table quality inference, WebP RIFF chunk headers, and SVG redundant byte scanning), predicting output size ranges and savings in `< 2 ms` and recalculating instantly when switching presets.
+- **Full-Canvas Split-Slider Before / After Inspector**
+  - Double-click any task/history item or click **Compare** to open a Pixelcut-style interactive split-slider view with `1× / 2× / 4×` pixel-level zoom and drag-to-pan inspection. Even in **Overwrite Original** mode, Pith retains an ephemeral session snapshot for side-by-side comparison and cleans it up automatically on exit.
+- **True macOS-Native Workflow**
+  - Drag and drop onto the window, **drop files or folders directly onto the Dock icon**, press `⌘V` to paste and optimize clipboard screenshots, press `⌘C` to copy optimized results, or **drag rows and thumbnail cards directly out to Finder, Lark/Feishu, or Figma**.
+  - Switch effortlessly between **List View** and in-process `ImageIO` hardware-accelerated **Retina Grid View**, complete with history search and missing-file cleanup.
+- **Atomic File Safety & Zero Hidden Disk Black Holes**
+  - Three transparent saving modes: **Sibling `_min` Copy**, **Save to Folder**, and **Overwrite Original**.
+  - Every write follows a strict atomic pipeline: same-directory temporary file → `fsync` → verify `new_size < original_size` (otherwise discard and mark `skipped` untouched) → atomic `rename`.
+  - **No hidden storage bloat**: Pith never silently dumps hidden backups into `~/Library/Application Support`. Overwrite mode moves originals to the **macOS System Trash** by default (supporting `⌘Z` undo/restore) or to an explicit user-chosen visible backup directory with one-click cleanup.
+
+---
+
+## Supported Formats & Strategy
+
+Formats are detected via magic bytes and container structure rather than trusting file extensions alone:
+
+| Format | Smart Mode (`smart`) | Lossless Mode (`lossless`) | Color & Metadata Safety |
+| :--- | :--- | :--- | :--- |
+| **PNG / APNG** | `libimgquant` v3 OKLab palette quantization + `oxipng` / `Zopfli` | `oxipng` filter search, lossless bit-depth/palette reduction, `libdeflater` / `Zopfli` (preserves APNG animation frames) | Preserves `iCCP`, `sRGB`, `gAMA`, `cHRM`, `cICP`, `pHYs` by default; strips redundant `eXIf` / text chunks |
+| **JPEG** | Progressive perceptual re-encoding with optimized chroma/Huffman tables | `libjpeg-turbo` `tj3Transform` pure lossless DCT & Baseline/Progressive Huffman competition (zero pixel requantization) | Preserves `APP2 ICC_PROFILE`; applies lossless orthogonal EXIF Orientation transforms before stripping EXIF |
+| **WebP** | Sharp-YUV perceptual encoding / optimized container recompression | `libwebp` `VP8L exact=1` lossless recompression (preserves transparent RGB values); metadata-only strip on lossy `VP8` streams | Preserves `ICCP` chunk; retains non-1 EXIF Orientation when stream cannot be losslessly rotated |
+| **SVG** | Structural XML & path number compaction | Lossless XML AST/stream cleanup of comments, `<metadata>`, and Inkscape/Illustrator/Sketch private attributes | Preserves `<style>`, referenced `id`s, `viewBox`, and exact rendering semantics |
+
+---
+
+## Build & Run from Source
+
+### Prerequisites
+
+- **macOS 26+** (Apple Silicon, Xcode / Swift 6.2 toolchain)
+- **Rust toolchain** (Rust 2024 edition / `cargo`)
+- Static C codecs used **at compile time only** (statically linked into `pith` so the built `.app` has zero runtime Homebrew dependencies):
+  ```bash
+  brew install jpeg-turbo webp
+  ```
+
+### Build & Install
 
 ```bash
-# 运行全量像素无损断言与 CLI / Worker 集成测试（--release 复用正式版编译缓存，速度更快且免去双份依赖占用）
+# Run the full bit-exact lossless test suite and CLI / NDJSON worker integration tests
+# (--release reuses release artifacts for faster execution and lower disk usage)
 cargo test --release --workspace
 
-# 一键构建 Rust 静态引擎、SwiftUI 原生客户端，签名并自动安装至 /Applications/Pith.app（若仅需构建到 dist/ 可加 --no-install）
+# Build the static Rust engine + native SwiftUI client, ad-hoc codesign, and install to /Applications/Pith.app
+# (Pass --no-install to only output dist/Pith.app without copying to /Applications)
 ./scripts/build-app.sh
 
-# 启动 Pith.app
+# Launch Pith.app
 open /Applications/Pith.app
 ```
 
-## CLI 用法 (`pith`)
+---
 
-`Pith.app/Contents/Helpers/pith`（或 `target/release/pith`）可作为独立高性能命令行工具使用：
+## Standalone CLI (`pith`)
+
+`Pith.app/Contents/Helpers/pith` (or `target/release/pith`) works as a standalone, multi-threaded command-line optimizer:
 
 ```bash
-# 智能视觉无损模式（TinyPNG 级高压缩率）生成 _min 副本
+# Smart perceptual mode (TinyPNG-grade compression), saving sibling `_min` copies
 pith --smart --suffix _min ./screenshots ./poster.png
 
-# 严格无损模式（默认）原地压缩，原图移入系统废纸篓
+# Strictly lossless mode (default), replacing in place while moving originals to macOS Trash
 pith --mode lossless --trash ./assets
 
-# 仅空跑测算精确可节省字节数（不修改任何文件）
+# Dry run to calculate exact potential byte savings without modifying any files
 pith --smart --dry-run ./assets
 
-# 极限档（启用 Zopfli）并输出到指定目录 + JSON 报告
+# Maximum compression effort (enables Zopfli) to a target directory with structured JSON output
 pith --preset max --output ./dist-assets --json ./assets
 ```
 
-详细架构与通信协议见 [SPEC.md](SPEC.md)，竞品交互与格式研究见 [docs/UX_RESEARCH_AND_BLINDSPOTS.md](docs/UX_RESEARCH_AND_BLINDSPOTS.md)。
+### CLI Options
+
+| Flag | Description |
+| :--- | :--- |
+| `-m, --mode <MODE>` | Quality mode: `lossless` (default, bit-exact) or `smart` (perceptual) |
+| `--smart` | Shorthand for `--mode smart` |
+| `-p, --preset <PRESET>` | Compression effort: `fast`, `standard` (default), or `max` (enables Zopfli) |
+| `-o, --output <DIR>` | Write optimized files to `<DIR>` preserving relative directory structure |
+| `--suffix <SUFFIX>` | Write sibling copies with filename suffix (e.g. `--suffix _min` → `photo_min.png`) |
+| `--trash` | Move original files to macOS Trash before atomic in-place replacement |
+| `--backup-dir <DIR>` | Back up original files to `<DIR>` before atomic in-place replacement |
+| `--keep-metadata` | Keep all EXIF, XMP, IPTC, and editor comment metadata |
+| `--strip-icc` | Strip embedded ICC color profiles (off by default to protect Display P3) |
+| `-n, --dry-run` | Simulate optimization and report savings without touching disk files |
+| `-j, --jobs <N>` | Number of parallel worker threads (default: logical CPUs − 1) |
+| `--json` | Print final summary and per-file outcomes as structured JSON |
+
+---
+
+## Project Layout & Architecture
+
+```text
+Pith/
+├── crates/
+│   ├── pith-core/     # Format sniffing, lossless/perceptual codecs, ICC/EXIF safety, atomic I/O, Rayon pool
+│   └── pith-cli/      # Standalone `pith` CLI & persistent `--worker-json` NDJSON streaming engine
+├── macos/
+│   └── PithApp/       # Native SwiftUI + AppKit macOS client
+├── scripts/
+│   └── build-app.sh   # End-to-end static build, icon generation, ad-hoc signing & dynamic library audit
+├── SPEC.md            # Technical architecture & NDJSON IPC specification
+└── docs/              # Competitor UX research & image format edge-case notes
+```
+
+For full technical details and the NDJSON IPC protocol, see [SPEC.md](SPEC.md) and [docs/UX_RESEARCH_AND_BLINDSPOTS.md](docs/UX_RESEARCH_AND_BLINDSPOTS.md).
 
 ## License
 
-[MIT](LICENSE)
+Released under the [MIT License](LICENSE).
