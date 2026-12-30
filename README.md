@@ -11,7 +11,7 @@
     <img src="https://img.shields.io/badge/privacy-100%25%20Offline-5E5CE6?style=flat-square" alt="100% Offline" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
   </p>
-  <p><strong>English</strong> | <a href="README.zh-CN.md">简体中文</a></p>
+  <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a></p>
 </div>
 
 **Pith** is a minimalist, 100% offline, color-safe native batch image optimizer for macOS. Built with a **SwiftUI + AppKit Liquid Glass interface** paired with a **single statically linked Rust compression engine**, the entire `.app` bundle weighs only **`~3.7 MB`** with zero external dynamic library dependencies, zero network access, and zero telemetry.

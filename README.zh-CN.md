@@ -11,7 +11,7 @@
     <img src="https://img.shields.io/badge/privacy-100%25%20Offline-5E5CE6?style=flat-square" alt="100% Offline" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
   </p>
-  <p><a href="README.md">English</a> | <strong>简体中文</strong></p>
+  <p><a href="README.md">English</a> · <strong>简体中文</strong> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.ko.md">한국어</a> · <a href="README.de.md">Deutsch</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a></p>
 </div>
 
 **Pith** 是一款面向 macOS 的极简、纯离线、色彩安全的原生批量图片压缩工具，采用 **SwiftUI + AppKit 原生 Liquid Glass 界面 + 单一静态链接 Rust 高性能压缩引擎** 构建。完整 `.app` 包体仅 **`~3.7 MB`**，运行时零外部动态库依赖、零联网、零遥测。
