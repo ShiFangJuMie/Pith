@@ -26,11 +26,11 @@
 # 运行全量像素无损断言与 CLI / Worker 集成测试
 cargo test --workspace
 
-# 一键构建 Rust 静态引擎、SwiftUI 原生客户端并签名产出 dist/Pith.app
+# 一键构建 Rust 静态引擎、SwiftUI 原生客户端，签名并自动安装至 /Applications/Pith.app（若仅需构建到 dist/ 可加 --no-install）
 ./scripts/build-app.sh
 
 # 启动 Pith.app
-open dist/Pith.app
+open /Applications/Pith.app
 ```
 
 ## CLI 用法 (`pith`)
