@@ -1,17 +1,50 @@
-# Pith
-
-<p>
-  <img src="https://img.shields.io/badge/platform-macOS%2026%2B-000000?style=flat-square&logo=apple" alt="Platform: macOS 26+" />
-  <img src="https://img.shields.io/badge/UI-SwiftUI%20%2B%20AppKit-0A84FF?style=flat-square&logo=swift&logoColor=white" alt="SwiftUI + AppKit" />
-  <img src="https://img.shields.io/badge/engine-Rust%20(Static)-DEA584?style=flat-square&logo=rust&logoColor=black" alt="Rust Static Engine" />
-  <img src="https://img.shields.io/badge/bundle-~3.7%20MB-34C759?style=flat-square" alt="Bundle Size ~3.7 MB" />
-  <img src="https://img.shields.io/badge/privacy-100%25%20Offline-5E5CE6?style=flat-square" alt="100% Offline" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
-</p>
-
-**English** | [简体中文](README.zh-CN.md)
+<div align="center">
+  <img src="docs/assets/logo.png" width="112" height="112" alt="Pith App Icon" />
+  <h1>Pith</h1>
+  <p><strong>Minimalist, 100% offline, Display P3 color-safe native batch image optimizer for macOS</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/platform-macOS%2026%2B-000000?style=flat-square&logo=apple" alt="Platform: macOS 26+" />
+    <img src="https://img.shields.io/badge/UI-SwiftUI%20%2B%20AppKit-0A84FF?style=flat-square&logo=swift&logoColor=white" alt="SwiftUI + AppKit" />
+    <img src="https://img.shields.io/badge/engine-Rust%20(Static)-DEA584?style=flat-square&logo=rust&logoColor=black" alt="Rust Static Engine" />
+    <img src="https://img.shields.io/badge/bundle-~3.7%20MB-34C759?style=flat-square" alt="Bundle Size ~3.7 MB" />
+    <img src="https://img.shields.io/badge/privacy-100%25%20Offline-5E5CE6?style=flat-square" alt="100% Offline" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
+  </p>
+  <p><strong>English</strong> | <a href="README.zh-CN.md">简体中文</a></p>
+</div>
 
 **Pith** is a minimalist, 100% offline, color-safe native batch image optimizer for macOS. Built with a **SwiftUI + AppKit Liquid Glass interface** paired with a **single statically linked Rust compression engine**, the entire `.app` bundle weighs only **`~3.7 MB`** with zero external dynamic library dependencies, zero network access, and zero telemetry.
+
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/assets/screenshot-grid.png" width="100%" alt="Pith Retina Grid Workspace" />
+  <br />
+  <sub><strong>Hardware-Accelerated Retina Grid View</strong> — Batch optimization across PNG, JPEG, WebP, and SVG with instant savings badges</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/screenshot-compare.png" width="100%" alt="Pith Split-Slider Before/After Quality Inspector" />
+  <br />
+  <sub><strong>Full-Canvas Before / After Split-Slider Inspector</strong> — 1× / 2× / 4× pixel zoom &amp; drag-to-pan with Display P3 color preservation</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshot-estimate.png" width="100%" alt="Sub-2ms Pre-Compression Size Estimation" />
+      <br />
+      <sub><strong>&lt; 2 ms Pre-Compression Size Estimation</strong> &amp; transparent save modes</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshot-workspace.png" width="100%" alt="Compact Batch Queue List View" />
+      <br />
+      <sub><strong>Compact Queue List View</strong> — Drag rows directly out to Finder, Lark, or Figma</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -118,6 +151,7 @@ pith --preset max --output ./dist-assets --json ./assets
 
 ```text
 Pith/
+├── Makefile           # Unified build, test, and DerivedData cache management entrypoints
 ├── crates/
 │   ├── pith-core/     # Format sniffing, lossless/perceptual codecs, ICC/EXIF safety, atomic I/O, Rayon pool
 │   └── pith-cli/      # Standalone `pith` CLI & persistent `--worker-json` NDJSON streaming engine
@@ -126,7 +160,7 @@ Pith/
 ├── scripts/
 │   └── build-app.sh   # End-to-end static build, icon generation, ad-hoc signing & dynamic library audit
 ├── SPEC.md            # Technical architecture & NDJSON IPC specification
-└── docs/              # Competitor UX research & image format edge-case notes
+└── docs/              # UX research, format edge-case notes & README visual assets
 ```
 
 For full technical details and the NDJSON IPC protocol, see [SPEC.md](SPEC.md) and [docs/UX_RESEARCH_AND_BLINDSPOTS.md](docs/UX_RESEARCH_AND_BLINDSPOTS.md).

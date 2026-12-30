@@ -1,17 +1,50 @@
-# Pith
-
-<p>
-  <img src="https://img.shields.io/badge/platform-macOS%2026%2B-000000?style=flat-square&logo=apple" alt="Platform: macOS 26+" />
-  <img src="https://img.shields.io/badge/UI-SwiftUI%20%2B%20AppKit-0A84FF?style=flat-square&logo=swift&logoColor=white" alt="SwiftUI + AppKit" />
-  <img src="https://img.shields.io/badge/engine-Rust%20(Static)-DEA584?style=flat-square&logo=rust&logoColor=black" alt="Rust Static Engine" />
-  <img src="https://img.shields.io/badge/bundle-~3.7%20MB-34C759?style=flat-square" alt="Bundle Size ~3.7 MB" />
-  <img src="https://img.shields.io/badge/privacy-100%25%20Offline-5E5CE6?style=flat-square" alt="100% Offline" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
-</p>
-
-[English](README.md) | **简体中文**
+<div align="center">
+  <img src="docs/assets/logo.png" width="112" height="112" alt="Pith App Icon" />
+  <h1>Pith</h1>
+  <p><strong>极简、纯离线、Display P3 色彩安全的 macOS 原生批量图片压缩工具</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/platform-macOS%2026%2B-000000?style=flat-square&logo=apple" alt="Platform: macOS 26+" />
+    <img src="https://img.shields.io/badge/UI-SwiftUI%20%2B%20AppKit-0A84FF?style=flat-square&logo=swift&logoColor=white" alt="SwiftUI + AppKit" />
+    <img src="https://img.shields.io/badge/engine-Rust%20(Static)-DEA584?style=flat-square&logo=rust&logoColor=black" alt="Rust Static Engine" />
+    <img src="https://img.shields.io/badge/bundle-~3.7%20MB-34C759?style=flat-square" alt="Bundle Size ~3.7 MB" />
+    <img src="https://img.shields.io/badge/privacy-100%25%20Offline-5E5CE6?style=flat-square" alt="100% Offline" />
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
+  </p>
+  <p><a href="README.md">English</a> | <strong>简体中文</strong></p>
+</div>
 
 **Pith** 是一款面向 macOS 的极简、纯离线、色彩安全的原生批量图片压缩工具，采用 **SwiftUI + AppKit 原生 Liquid Glass 界面 + 单一静态链接 Rust 高性能压缩引擎** 构建。完整 `.app` 包体仅 **`~3.7 MB`**，运行时零外部动态库依赖、零联网、零遥测。
+
+---
+
+## 界面预览
+
+<p align="center">
+  <img src="docs/assets/screenshot-grid.png" width="100%" alt="Pith 高清缩略图网格工作台" />
+  <br />
+  <sub><strong>硬件加速 Retina 缩略图网格视图</strong> — PNG · JPEG · WebP · SVG 批量压缩与实时节省比例徽章</sub>
+</p>
+
+<p align="center">
+  <img src="docs/assets/screenshot-compare.png" width="100%" alt="Pith 全画幅分割线画质对比视图" />
+  <br />
+  <sub><strong>全画幅「压缩前 / 压缩后」分割线画质对比</strong> — 支持 1× / 2× / 4× 像素级放大平移与 Display P3 广色域无偏色校验</sub>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshot-estimate.png" width="100%" alt="毫秒级压缩前体积预估面板" />
+      <br />
+      <sub><strong>&lt; 2 ms 压缩前体积区间预估</strong>与透明保存策略选择</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/assets/screenshot-workspace.png" width="100%" alt="紧凑队列列表视图" />
+      <br />
+      <sub><strong>紧凑队列列表视图</strong> — 支持直接将结果行拖出至访达 / 飞书 / Figma</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -118,6 +151,7 @@ pith --preset max --output ./dist-assets --json ./assets
 
 ```text
 Pith/
+├── Makefile           # 统一构建、测试与系统 DerivedData 缓存管理入口
 ├── crates/
 │   ├── pith-core/     # 格式魔数嗅探、双模编解码、ICC/EXIF 安全处理、原子替换、Rayon 并行池
 │   └── pith-cli/      # 独立 `pith` CLI 与客户端常驻 `--worker-json` NDJSON 流式引擎
@@ -126,7 +160,7 @@ Pith/
 ├── scripts/
 │   └── build-app.sh   # 一键静态编译、生成图标、ad-hoc 签名与动态库零外部依赖审计
 ├── SPEC.md            # 技术架构与 NDJSON 进程间通信协议规格书
-└── docs/              # 竞品交互研究与图像格式边界盲区笔记
+└── docs/              # 竞品交互研究、格式边界笔记与 README 截图素材
 ```
 
 详细技术架构与进程间通信协议请参阅 [SPEC.md](SPEC.md)，竞品交互与图像格式边界研究请参阅 [docs/UX_RESEARCH_AND_BLINDSPOTS.md](docs/UX_RESEARCH_AND_BLINDSPOTS.md)。
