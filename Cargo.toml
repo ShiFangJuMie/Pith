@@ -11,6 +11,12 @@ edition = "2024"
 license = "MIT"
 authors = ["Pith Contributors"]
 
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 [profile.release]
 opt-level = 3
 lto = "thin"

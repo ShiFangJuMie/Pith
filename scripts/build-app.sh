@@ -41,6 +41,21 @@ echo "==> [2/6] Building native macOS SwiftUI/AppKit client (PithApp)..."
 swift build -c release --package-path "${ROOT_DIR}/macos/PithApp"
 SWIFT_BIN_DIR="$(swift build -c release --package-path "${ROOT_DIR}/macos/PithApp" --show-bin-path)"
 
+# Shield compiler cache directories from macOS Spotlight indexing and Time Machine backup I/O churn
+CARGO_CACHE_DIR="${CARGO_TARGET_DIR:-${ROOT_DIR}/target}"
+SWIFT_CACHE_DIR="${ROOT_DIR}/macos/PithApp/.build"
+for cache_dir in "${CARGO_CACHE_DIR}" "${SWIFT_CACHE_DIR}" "${DIST_DIR}"; do
+    if [[ -d "${cache_dir}" ]]; then
+        touch "${cache_dir}/.metadata_never_index" 2>/dev/null || true
+        if [[ ! -f "${cache_dir}/CACHEDIR.TAG" ]]; then
+            printf "Signature: 8a477f597d28d172789f06886806bc55\n" > "${cache_dir}/CACHEDIR.TAG" 2>/dev/null || true
+        fi
+        if command -v tmutil >/dev/null 2>&1; then
+            tmutil addexclusion "${cache_dir}" >/dev/null 2>&1 || true
+        fi
+    fi
+done
+
 echo "==> [3/6] Assembling Pith.app bundle..."
 mkdir -p "${DIST_DIR}" "${MACOS_DIR}" "${HELPERS_DIR}" "${RESOURCES_DIR}"
 
