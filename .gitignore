@@ -1,0 +1,8 @@
+/target/
+/dist/
+/macos/PithApp/.build/
+/macos/PithApp/.swiftpm/
+*.xcuserdata
+.DS_Store
+.pith-tmp-*
+.pith-trash-*

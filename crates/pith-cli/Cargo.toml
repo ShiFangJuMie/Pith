@@ -1,0 +1,18 @@
+[package]
+name = "pith-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "pith"
+path = "src/main.rs"
+
+[dependencies]
+pith-core = { path = "../pith-core" }
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[dev-dependencies]
+tempfile = "3.15"

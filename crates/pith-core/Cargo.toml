@@ -1,0 +1,23 @@
+[package]
+name = "pith-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+libimgquant = { version = "3.0.0", features = ["png", "threads"] }
+oxipng = { version = "10.2.1", default-features = false, features = ["parallel", "zopfli"] }
+quick-xml = "0.43.0"
+rayon = "1.10"
+serde = { version = "1.0", features = ["derive"] }
+thiserror = "2.0"
+libc = "0.2"
+
+[build-dependencies]
+cc = "1.2"
+
+[dev-dependencies]
+png = "0.17"
+flate2 = "1.1"
+sha2 = "0.10"
+tempfile = "3.15"
