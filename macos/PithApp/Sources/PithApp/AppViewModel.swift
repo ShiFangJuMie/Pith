@@ -330,7 +330,7 @@ final class AppViewModel: ObservableObject {
         }
 
         guard let data = pngData, !data.isEmpty else {
-            showToast("剪贴板中没有图片")
+            showToast(L10n.tr("toast.no_clipboard_image"))
             return
         }
 
@@ -344,7 +344,7 @@ final class AppViewModel: ObservableObject {
 
         let df = DateFormatter()
         df.dateFormat = "yyyy-MM-dd HH.mm.ss"
-        let fileURL = targetDir.appendingPathComponent("剪贴板截图 \(df.string(from: Date())).png")
+        let fileURL = targetDir.appendingPathComponent("\(L10n.tr("clipboard.filename_prefix")) \(df.string(from: Date())).png")
 
         do {
             try data.write(to: fileURL, options: .atomic)
@@ -356,13 +356,13 @@ final class AppViewModel: ObservableObject {
                 forceNoBackupForScratch: true
             )
         } catch {
-            errorBanner = "无法写入剪贴板图片：\(error.localizedDescription)"
+            errorBanner = L10n.fmt("error.write_clipboard_failed", error.localizedDescription)
         }
     }
 
     func copyImageToClipboard(_ url: URL) {
         guard FileManager.default.fileExists(atPath: url.path) else {
-            showToast("无法复制：「\(url.lastPathComponent)」已被移动或删除", isWarning: true)
+            showToast(L10n.fmt("toast.copy_missing", url.lastPathComponent), isWarning: true)
             return
         }
         let pb = NSPasteboard.general
@@ -372,7 +372,7 @@ final class AppViewModel: ObservableObject {
         } else {
             pb.writeObjects([url as NSURL])
         }
-        showToast("已复制到剪贴板")
+        showToast(L10n.tr("toast.copied"))
     }
 
     func copySelectedToClipboard() {
@@ -387,8 +387,8 @@ final class AppViewModel: ObservableObject {
 
     func presentOpenPanel() {
         let panel = NSOpenPanel()
-        panel.title = "选择图片或文件夹"
-        panel.prompt = "添加"
+        panel.title = L10n.tr("panel.open.title")
+        panel.prompt = L10n.tr("panel.open.prompt")
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
@@ -405,8 +405,8 @@ final class AppViewModel: ObservableObject {
 
     func chooseCustomOutputDirectory() -> URL? {
         let panel = NSOpenPanel()
-        panel.title = "选择导出文件夹"
-        panel.prompt = "选定"
+        panel.title = L10n.tr("panel.output_dir.title")
+        panel.prompt = L10n.tr("panel.choose_dir.prompt")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
@@ -421,8 +421,8 @@ final class AppViewModel: ObservableObject {
 
     func chooseCustomBackupDirectory() -> URL? {
         let panel = NSOpenPanel()
-        panel.title = "选择原图备份文件夹"
-        panel.prompt = "选定"
+        panel.title = L10n.tr("panel.backup_dir.title")
+        panel.prompt = L10n.tr("panel.choose_dir.prompt")
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
@@ -453,10 +453,10 @@ final class AppViewModel: ObservableObject {
         case .supportedFound:
             break
         case .unsupportedFormat(let ext):
-            showToast("暂不支持 \(ext.uppercased()) 格式（支持 PNG · JPEG · WebP · SVG）", isWarning: true)
+            showToast(L10n.fmt("toast.unsupported_format", ext.uppercased()), isWarning: true)
             return
         case .noImagesFound:
-            showToast("未找到可压缩的图片（支持 PNG · JPEG · WebP · SVG）", isWarning: true)
+            showToast(L10n.tr("toast.no_supported_images"), isWarning: true)
             return
         }
 
@@ -720,7 +720,7 @@ final class AppViewModel: ObservableObject {
         guard item.state.isFinished else { return }
         let afterURL = item.displayURL
         guard FileManager.default.fileExists(atPath: afterURL.path) else {
-            showToast("无法对比：「\(item.fileName)」已被移动或删除", isWarning: true)
+            showToast(L10n.fmt("toast.compare_missing", item.fileName), isWarning: true)
             return
         }
         selectedItemID = item.id
@@ -745,7 +745,7 @@ final class AppViewModel: ObservableObject {
     func inspectHistoryRecord(_ record: HistoryRecord) {
         guard FileManager.default.fileExists(atPath: record.outputPath) else {
             objectWillChange.send()
-            showToast("无法对比：「\(record.fileName)」已被移动或删除", isWarning: true)
+            showToast(L10n.fmt("toast.compare_missing", record.fileName), isWarning: true)
             return
         }
         selectedHistoryID = record.id
@@ -771,7 +771,7 @@ final class AppViewModel: ObservableObject {
     func revealURLInFinder(_ url: URL) {
         guard FileManager.default.fileExists(atPath: url.path) else {
             objectWillChange.send()
-            showToast("无法定位：「\(url.lastPathComponent)」已被移动或删除", isWarning: true)
+            showToast(L10n.fmt("toast.reveal_missing", url.lastPathComponent), isWarning: true)
             return
         }
         NSWorkspace.shared.activateFileViewerSelecting([url])
@@ -783,7 +783,7 @@ final class AppViewModel: ObservableObject {
 
     func restoreItem(_ item: ImageTaskItem) {
         guard let backupURL = item.backupURL, FileManager.default.fileExists(atPath: backupURL.path) else {
-            showToast("原图备份已被清理或移除，无法自动还原", isWarning: true)
+            showToast(L10n.tr("toast.backup_missing"), isWarning: true)
             return
         }
         worker?.send(
@@ -799,7 +799,7 @@ final class AppViewModel: ObservableObject {
     func restoreHistoryRecord(_ record: HistoryRecord) {
         guard let backupPath = record.backupPath, FileManager.default.fileExists(atPath: backupPath) else {
             objectWillChange.send()
-            showToast("原图备份已被清理或移除，无法自动还原", isWarning: true)
+            showToast(L10n.tr("toast.backup_missing"), isWarning: true)
             return
         }
         worker?.send(
@@ -829,7 +829,7 @@ final class AppViewModel: ObservableObject {
         }
         saveHistoryToDisk()
         if removed > 0 {
-            showToast("已清理 \(removed) 条失效记录")
+            showToast(L10n.fmt("toast.pruned_missing", removed))
         }
     }
 
@@ -1020,7 +1020,7 @@ final class AppViewModel: ObservableObject {
 
         case "failed":
             guard let id = ev.id, let idx = itemIndexByID[id] else { return }
-            let errText = ev.error ?? "处理失败"
+            let errText = ev.error ?? L10n.tr("error.processing_failed")
             items[idx].state = .failed(errText)
             items[idx].completedAt = Date()
             appendHistory(from: items[idx], statusStr: "failed", errorMsg: errText)
@@ -1035,7 +1035,7 @@ final class AppViewModel: ObservableObject {
             let batchItems = items.filter { $0.batchID == bID }
             if batchItems.isEmpty {
                 if ev.total == 0 {
-                    showToast("未找到可压缩的图片（支持 PNG · JPEG · WebP · SVG）", isWarning: true)
+                    showToast(L10n.tr("toast.no_supported_images"), isWarning: true)
                 }
                 return
             }
@@ -1133,9 +1133,9 @@ final class AppViewModel: ObservableObject {
                 if changedHistory {
                     saveHistoryToDisk()
                 }
-                showToast("已恢复原图")
+                showToast(L10n.tr("toast.restored_original"))
             } else if let err = ev.error {
-                errorBanner = "恢复失败：\(err)"
+                errorBanner = L10n.fmt("error.restore_failed", err)
             }
 
         case "protocol_error":

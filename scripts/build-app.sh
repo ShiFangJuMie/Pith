@@ -76,6 +76,10 @@ mkdir -p "${MACOS_DIR}" "${HELPERS_DIR}" "${RESOURCES_DIR}"
 cp "${ROOT_DIR}/macos/PithApp/Info.plist" "${CONTENTS_DIR}/Info.plist"
 printf "APPL????" > "${CONTENTS_DIR}/PkgInfo"
 
+if [[ -d "${ROOT_DIR}/macos/PithApp/Resources" ]]; then
+    cp -R "${ROOT_DIR}/macos/PithApp/Resources/"*.lproj "${RESOURCES_DIR}/"
+fi
+
 cp "${SWIFT_BIN_DIR}/PithApp" "${MACOS_DIR}/PithApp"
 cp "${CARGO_TARGET_DIR}/release/pith" "${HELPERS_DIR}/pith"
 

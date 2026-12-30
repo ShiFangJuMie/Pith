@@ -6,43 +6,51 @@ struct SettingsView: View {
     @State private var legacyHiddenBytes: UInt64 = 0
 
     var body: some View {
+        let _ = preferences.resolvedLanguageCode
+
         TabView {
-            Tab("通用", systemImage: "gearshape") {
+            Tab(L10n.tr("settings.tab.general"), systemImage: "gearshape") {
                 generalTab
             }
 
-            Tab("压缩与色彩", systemImage: "slider.horizontal.3") {
+            Tab(L10n.tr("settings.tab.compression"), systemImage: "slider.horizontal.3") {
                 compressionTab
             }
         }
-        .frame(width: 470, height: 340)
+        .frame(width: 510, height: 390)
         .onAppear(perform: refreshSizes)
     }
 
     private var generalTab: some View {
         Form {
             Section {
-                Toggle("拖入文件时先确认保存方式", isOn: $preferences.askBeforeCompress)
+                Picker(L10n.tr("settings.language"), selection: $preferences.appLanguage) {
+                    ForEach(AppLanguage.allCases) { lang in
+                        Text(lang.displayName).tag(lang)
+                    }
+                }
 
-                Picker("默认保存方式", selection: $preferences.saveMode) {
+                Toggle(L10n.tr("settings.ask_before_compress"), isOn: $preferences.askBeforeCompress)
+
+                Picker(L10n.tr("settings.default_save_mode"), selection: $preferences.saveMode) {
                     ForEach(OutputSaveMode.allCases) { mode in
                         Text(mode.title).tag(mode)
                     }
                 }
 
                 if preferences.saveMode == .copyWithSuffix {
-                    LabeledContent("副本后缀") {
+                    LabeledContent(L10n.tr("settings.copy_suffix")) {
                         TextField("_min", text: $preferences.copySuffix)
                             .textFieldStyle(.roundedBorder)
                             .frame(width: 96)
                             .font(.system(size: 12).monospaced())
                     }
                 } else if preferences.saveMode == .customFolder {
-                    LabeledContent("导出文件夹") {
+                    LabeledContent(L10n.tr("settings.export_folder")) {
                         HStack(spacing: 8) {
                             Text(
                                 preferences.customOutputDirPath.isEmpty
-                                    ? "未选择"
+                                    ? L10n.tr("settings.not_selected")
                                     : (preferences.customOutputDirPath as NSString).abbreviatingWithTildeInPath
                             )
                             .font(.system(size: 12))
@@ -50,7 +58,7 @@ struct SettingsView: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
 
-                            Button("选择…") {
+                            Button(L10n.tr("action.choose_ellipsis")) {
                                 _ = AppViewModel.shared.chooseCustomOutputDirectory()
                             }
                             .controlSize(.small)
@@ -58,11 +66,11 @@ struct SettingsView: View {
                     }
                 }
 
-                Toggle("完成时播放提示音", isOn: $preferences.playCompletionSound)
+                Toggle(L10n.tr("settings.play_sound"), isOn: $preferences.playCompletionSound)
             }
 
-            Section("覆盖原图备份") {
-                Picker("备份方式", selection: $preferences.backupStrategy) {
+            Section(L10n.tr("settings.section.backup")) {
+                Picker(L10n.tr("settings.backup_method"), selection: $preferences.backupStrategy) {
                     ForEach(BackupStrategy.allCases) { mode in
                         Text(mode.title).tag(mode)
                     }
@@ -75,11 +83,11 @@ struct SettingsView: View {
                 }
 
                 if preferences.backupStrategy == .customDir {
-                    LabeledContent("备份文件夹") {
+                    LabeledContent(L10n.tr("settings.backup_folder")) {
                         HStack(spacing: 6) {
                             Text(
                                 preferences.customBackupDirPath.isEmpty
-                                    ? "未选择"
+                                    ? L10n.tr("settings.not_selected")
                                     : (preferences.customBackupDirPath as NSString).abbreviatingWithTildeInPath
                             )
                             .font(.system(size: 12))
@@ -87,14 +95,14 @@ struct SettingsView: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
 
-                            Button("选择…") {
+                            Button(L10n.tr("action.choose_ellipsis")) {
                                 _ = AppViewModel.shared.chooseCustomBackupDirectory()
                                 refreshSizes()
                             }
                             .controlSize(.small)
 
                             if preferences.hasValidCustomBackupFolder {
-                                Button("打开") {
+                                Button(L10n.tr("action.open")) {
                                     NSWorkspace.shared.open(
                                         URL(fileURLWithPath: preferences.customBackupDirPath, isDirectory: true)
                                     )
@@ -105,12 +113,12 @@ struct SettingsView: View {
                     }
 
                     if preferences.hasValidCustomBackupFolder && customBackupBytes > 0 {
-                        LabeledContent("已占用") {
+                        LabeledContent(L10n.tr("settings.used_space")) {
                             HStack(spacing: 8) {
                                 Text(PithFormatters.bytes(customBackupBytes))
                                     .font(.system(size: 12).monospacedDigit())
                                     .foregroundStyle(.secondary)
-                                Button("清理") {
+                                Button(L10n.tr("action.clean")) {
                                     preferences.clearCustomBackupFiles()
                                     refreshSizes()
                                 }
@@ -121,14 +129,14 @@ struct SettingsView: View {
                 }
 
                 if legacyHiddenBytes > 0 {
-                    LabeledContent("旧版缓存 (\(PithFormatters.bytes(legacyHiddenBytes)))") {
+                    LabeledContent(L10n.fmt("settings.legacy_cache", PithFormatters.bytes(legacyHiddenBytes))) {
                         HStack(spacing: 6) {
-                            Button("查看") {
+                            Button(L10n.tr("action.view")) {
                                 NSWorkspace.shared.open(PithPreferences.legacyHiddenBackupDirectory)
                             }
                             .controlSize(.small)
 
-                            Button("清除", role: .destructive) {
+                            Button(L10n.tr("action.purge"), role: .destructive) {
                                 preferences.removeLegacyHiddenBackupDirectory()
                                 refreshSizes()
                             }
@@ -144,14 +152,14 @@ struct SettingsView: View {
     private var compressionTab: some View {
         Form {
             Section {
-                Picker("压缩模式", selection: $preferences.qualityMode) {
+                Picker(L10n.tr("settings.compression_mode"), selection: $preferences.qualityMode) {
                     ForEach(CompressionQualityMode.allCases) { qm in
                         Text(qm.title).tag(qm)
                     }
                 }
                 .pickerStyle(.segmented)
 
-                Picker("压缩强度", selection: $preferences.preset) {
+                Picker(L10n.tr("settings.compression_preset"), selection: $preferences.preset) {
                     ForEach(CompressionPreset.allCases) { preset in
                         Text(preset.title).tag(preset)
                     }
@@ -159,9 +167,9 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
             }
 
-            Section("元数据与色彩") {
-                Toggle("移除 EXIF 与编辑器元数据", isOn: $preferences.stripMetadata)
-                Toggle("保留 ICC 色彩配置 (Display P3)", isOn: $preferences.keepICC)
+            Section(L10n.tr("settings.section.metadata_color")) {
+                Toggle(L10n.tr("settings.strip_metadata"), isOn: $preferences.stripMetadata)
+                Toggle(L10n.tr("settings.keep_icc"), isOn: $preferences.keepICC)
             }
         }
         .formStyle(.grouped)

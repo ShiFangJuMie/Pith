@@ -121,7 +121,7 @@ final class WorkerProcess {
         }
 
         guard let binURL = Self.locateWorkerBinary() else {
-            onFatalError("未找到内置压缩引擎 `pith`，请确认应用包完整。")
+            onFatalError(L10n.tr("error.worker_not_found"))
             return false
         }
 
@@ -139,7 +139,7 @@ final class WorkerProcess {
         do {
             try proc.run()
         } catch {
-            onFatalError("无法启动压缩引擎: \(error.localizedDescription)")
+            onFatalError(L10n.fmt("error.worker_launch_failed", error.localizedDescription))
             return false
         }
 

@@ -7,6 +7,7 @@
     <img src="https://img.shields.io/badge/UI-SwiftUI%20%2B%20AppKit-0A84FF?style=flat-square&logo=swift&logoColor=white" alt="SwiftUI + AppKit" />
     <img src="https://img.shields.io/badge/engine-Rust%20(Static)-DEA584?style=flat-square&logo=rust&logoColor=black" alt="Rust Static Engine" />
     <img src="https://img.shields.io/badge/bundle-~3.7%20MB-34C759?style=flat-square" alt="Bundle Size ~3.7 MB" />
+    <img src="https://img.shields.io/badge/i18n-8%20Languages-FF9F0A?style=flat-square" alt="8 Languages" />
     <img src="https://img.shields.io/badge/privacy-100%25%20Offline-5E5CE6?style=flat-square" alt="100% Offline" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
   </p>
@@ -61,6 +62,7 @@
 - **True macOS-Native Workflow**
   - Drag and drop onto the window, **drop files or folders directly onto the Dock icon**, press `⌘V` to paste and optimize clipboard screenshots, press `⌘C` to copy optimized results, or **drag rows and thumbnail cards directly out to Finder, Lark/Feishu, or Figma**.
   - Switch effortlessly between **List View** and in-process `ImageIO` hardware-accelerated **Retina Grid View**, complete with history search and missing-file cleanup.
+  - **8-Language Native Localization**: Built-in support for **English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, and Español** — automatically follows your macOS system language with instant, zero-restart language switching in **Settings → General**.
 - **Atomic File Safety & Zero Hidden Disk Black Holes**
   - Three transparent saving modes: **Sibling `_min` Copy**, **Save to Folder**, and **Overwrite Original**.
   - Every write follows a strict atomic pipeline: same-directory temporary file → `fsync` → verify `new_size < original_size` (otherwise discard and mark `skipped` untouched) → atomic `rename`.

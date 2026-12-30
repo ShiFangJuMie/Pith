@@ -3,6 +3,7 @@ import SwiftUI
 
 final class PithAppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
+        AppLanguage.syncAppleLanguagesOverride(PithPreferences.shared.appLanguage)
         NSApp.setActivationPolicy(.regular)
     }
 
@@ -41,6 +42,8 @@ private struct MainWindowRootView: View {
 
     var body: some View {
         ContentView(viewModel: viewModel, preferences: preferences)
+            .id(preferences.resolvedLanguageCode)
+            .environment(\.locale, preferences.resolvedLocale)
             .onReceive(NotificationCenter.default.publisher(for: .pithBringMainWindowToFront)) { _ in
                 openWindow(id: "main")
             }
@@ -54,6 +57,8 @@ struct PithApp: App {
     @StateObject private var preferences = PithPreferences.shared
 
     var body: some Scene {
+        let _ = preferences.resolvedLanguageCode
+
         Window("Pith", id: "main") {
             MainWindowRootView(viewModel: viewModel, preferences: preferences)
         }
@@ -61,50 +66,50 @@ struct PithApp: App {
         .windowToolbarStyle(.unified(showsTitle: false))
         .commands {
             CommandGroup(replacing: .newItem) {
-                Button("打开图片或文件夹…") {
+                Button(L10n.tr("menu.open")) {
                     viewModel.presentOpenPanel()
                 }
                 .keyboardShortcut("o", modifiers: [.command])
             }
 
             CommandGroup(replacing: .pasteboard) {
-                Button("复制压缩结果图片") {
+                Button(L10n.tr("menu.copy_result")) {
                     viewModel.copySelectedToClipboard()
                 }
                 .keyboardShortcut("c", modifiers: [.command])
                 .disabled(!viewModel.hasComparableSelection)
 
-                Button("粘贴剪贴板图片压缩") {
+                Button(L10n.tr("menu.paste_compress")) {
                     viewModel.pasteFromClipboard()
                 }
                 .keyboardShortcut("v", modifiers: [.command])
             }
 
             CommandGroup(replacing: .undoRedo) {
-                Button("撤销上次覆盖压缩") {
+                Button(L10n.tr("menu.undo_overwrite")) {
                     viewModel.undoLastBatch()
                 }
                 .keyboardShortcut("z", modifiers: [.command])
                 .disabled(!viewModel.canUndo)
             }
 
-            CommandMenu("视图") {
-                Button("列表视图") {
+            CommandMenu(L10n.tr("menu.view")) {
+                Button(ItemLayoutMode.list.title) {
                     preferences.itemLayoutMode = .list
                 }
 
-                Button("缩略图视图") {
+                Button(ItemLayoutMode.grid.title) {
                     preferences.itemLayoutMode = .grid
                 }
 
                 Divider()
 
-                Button("搜索当前列表…") {
+                Button(L10n.tr("menu.search")) {
                     viewModel.toggleSearchBar()
                 }
                 .keyboardShortcut("f", modifiers: [.command])
 
-                Button(viewModel.activeComparison != nil ? "关闭画质对比" : "打开压缩前后画质对比") {
+                Button(viewModel.activeComparison != nil ? L10n.tr("menu.close_compare") : L10n.tr("menu.open_compare")) {
                     viewModel.toggleComparisonForSelected()
                 }
                 .keyboardShortcut("i", modifiers: [.command])
@@ -112,25 +117,25 @@ struct PithApp: App {
 
                 Divider()
 
-                Button("工作台") {
+                Button(WorkspaceSection.workspace.title) {
                     viewModel.selectedSection = .workspace
                 }
                 .keyboardShortcut("1", modifiers: [.command])
 
-                Button("历史记录") {
+                Button(WorkspaceSection.history.title) {
                     viewModel.selectedSection = .history
                 }
                 .keyboardShortcut("2", modifiers: [.command])
             }
 
-            CommandMenu("任务") {
-                Button("重新压缩全部…") {
+            CommandMenu(L10n.tr("menu.tasks")) {
+                Button(L10n.tr("menu.recompress_all")) {
                     viewModel.recompressAll()
                 }
                 .keyboardShortcut("r", modifiers: [.command])
                 .disabled(viewModel.items.isEmpty || viewModel.isProcessing)
 
-                Button("停止当前任务") {
+                Button(L10n.tr("menu.stop_current")) {
                     viewModel.stopAll()
                 }
                 .keyboardShortcut(".", modifiers: [.command])
@@ -138,7 +143,7 @@ struct PithApp: App {
 
                 Divider()
 
-                Button("清空工作台") {
+                Button(L10n.tr("menu.clear_workspace")) {
                     viewModel.clearList()
                 }
                 .keyboardShortcut(.delete, modifiers: [.command])
@@ -148,6 +153,7 @@ struct PithApp: App {
 
         Settings {
             SettingsView(preferences: preferences)
+                .environment(\.locale, preferences.resolvedLocale)
         }
     }
 }

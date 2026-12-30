@@ -11,8 +11,8 @@ enum CompressionQualityMode: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .smart: return "视觉无损"
-        case .lossless: return "严格无损"
+        case .smart: return L10n.tr("mode.smart")
+        case .lossless: return L10n.tr("mode.lossless")
         }
     }
 
@@ -33,9 +33,9 @@ enum CompressionPreset: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .fast: return "快速"
-        case .standard: return "标准"
-        case .max: return "极限"
+        case .fast: return L10n.tr("preset.fast")
+        case .standard: return L10n.tr("preset.standard")
+        case .max: return L10n.tr("preset.max")
         }
     }
 }
@@ -49,28 +49,28 @@ enum OutputSaveMode: String, CaseIterable, Identifiable, Codable {
 
     var shortTitle: String {
         switch self {
-        case .copyWithSuffix: return "生成副本"
-        case .customFolder: return "另存目录"
-        case .overwriteOriginal: return "覆盖原图"
+        case .copyWithSuffix: return L10n.tr("save.copy.short")
+        case .customFolder: return L10n.tr("save.folder.short")
+        case .overwriteOriginal: return L10n.tr("save.overwrite.short")
         }
     }
 
     var title: String {
         switch self {
-        case .copyWithSuffix: return "同目录生成副本"
-        case .customFolder: return "另存到指定文件夹"
-        case .overwriteOriginal: return "覆盖原图"
+        case .copyWithSuffix: return L10n.tr("save.copy.title")
+        case .customFolder: return L10n.tr("save.folder.title")
+        case .overwriteOriginal: return L10n.tr("save.overwrite.title")
         }
     }
 
     var subtitle: String {
         switch self {
         case .copyWithSuffix:
-            return "保留原图不动，生成带后缀的新文件"
+            return L10n.tr("save.copy.subtitle")
         case .customFolder:
-            return "保留原图不动，输出到指定目录"
+            return L10n.tr("save.folder.subtitle")
         case .overwriteOriginal:
-            return "直接替换原文件，按下方策略备份原图"
+            return L10n.tr("save.overwrite.subtitle")
         }
     }
 
@@ -92,9 +92,9 @@ enum BackupStrategy: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .trash: return "移入废纸篓"
-        case .customDir: return "指定文件夹…"
-        case .none: return "不备份"
+        case .trash: return L10n.tr("backup.trash")
+        case .customDir: return L10n.tr("backup.custom_dir")
+        case .none: return L10n.tr("backup.none")
         }
     }
 }
@@ -107,8 +107,8 @@ enum WorkspaceSection: String, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .workspace: return "工作台"
-        case .history: return "历史记录"
+        case .workspace: return L10n.tr("section.workspace")
+        case .history: return L10n.tr("section.history")
         }
     }
 
@@ -128,8 +128,8 @@ enum ItemLayoutMode: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .list: return "列表视图"
-        case .grid: return "缩略图视图"
+        case .list: return L10n.tr("layout.list")
+        case .grid: return L10n.tr("layout.grid")
         }
     }
 
@@ -234,8 +234,8 @@ struct ImageTaskItem: Identifiable, Equatable {
         case .customFolder:
             return "→ \(parentPathDisplay)"
         case .overwriteOriginal:
-            if state == .restored { return "已还原" }
-            return canRestore ? "已覆盖 · 可还原" : "已覆盖"
+            if state == .restored { return L10n.tr("item.dest.restored") }
+            return canRestore ? L10n.tr("item.dest.overwritten_restorable") : L10n.tr("item.dest.overwritten")
         }
     }
 }
@@ -320,7 +320,7 @@ struct PendingDropRequest: Identifiable {
         if urls.count == 1 {
             return urls[0].lastPathComponent
         } else {
-            return "\(urls[0].lastPathComponent) 等 \(urls.count) 项"
+            return L10n.fmt("drop.summary_multi", urls[0].lastPathComponent, urls.count)
         }
     }
 }
@@ -343,11 +343,11 @@ struct ImageTechnicalMetadata: Equatable {
         if let w = pixelWidth, let h = pixelHeight {
             return "\(w) × \(h)"
         }
-        return "矢量 / 自适应"
+        return L10n.tr("meta.vector_adaptive")
     }
 
     var profileDisplay: String {
-        colorProfileName ?? "sRGB / 未标记"
+        colorProfileName ?? L10n.tr("meta.srgb_untagged")
     }
 
     var isWideGamutP3: Bool {
@@ -415,8 +415,27 @@ final class PithPreferences: ObservableObject {
     @AppStorage("pith.playCompletionSound") var playCompletionSound: Bool = true {
         didSet { objectWillChange.send() }
     }
+    @AppStorage("pith.appLanguage") var appLanguageRaw: String = AppLanguage.system.rawValue {
+        didSet { objectWillChange.send() }
+    }
     @AppStorage("pith.itemLayoutMode") var itemLayoutModeRaw: String = ItemLayoutMode.list.rawValue {
         didSet { objectWillChange.send() }
+    }
+
+    var appLanguage: AppLanguage {
+        get { AppLanguage(rawValue: appLanguageRaw) ?? .system }
+        set {
+            appLanguageRaw = newValue.rawValue
+            AppLanguage.syncAppleLanguagesOverride(newValue)
+        }
+    }
+
+    var resolvedLanguageCode: String {
+        appLanguage.resolvedCode
+    }
+
+    var resolvedLocale: Locale {
+        appLanguage.resolvedLocale
     }
 
     var itemLayoutMode: ItemLayoutMode {
@@ -541,7 +560,9 @@ enum PithFormatters {
     }()
 
     static func bytes(_ count: UInt64) -> String {
-        byteFormatter.string(fromByteCount: Int64(clamping: count))
+        Int64(clamping: count).formatted(
+            .byteCount(style: .file).locale(L10n.activeLocale)
+        )
     }
 
     static func percent(_ value: Double) -> String {

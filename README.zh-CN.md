@@ -7,6 +7,7 @@
     <img src="https://img.shields.io/badge/UI-SwiftUI%20%2B%20AppKit-0A84FF?style=flat-square&logo=swift&logoColor=white" alt="SwiftUI + AppKit" />
     <img src="https://img.shields.io/badge/engine-Rust%20(Static)-DEA584?style=flat-square&logo=rust&logoColor=black" alt="Rust Static Engine" />
     <img src="https://img.shields.io/badge/bundle-~3.7%20MB-34C759?style=flat-square" alt="Bundle Size ~3.7 MB" />
+    <img src="https://img.shields.io/badge/i18n-8%20Languages-FF9F0A?style=flat-square" alt="8 Languages" />
     <img src="https://img.shields.io/badge/privacy-100%25%20Offline-5E5CE6?style=flat-square" alt="100% Offline" />
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
   </p>
@@ -61,6 +62,7 @@
 - **真·macOS 原生交互工作流**
   - 支持窗口拖放、**直接将图片或文件夹拖放到 Dock 栏图标压缩**、`⌘V` 直接粘贴剪贴板截图压缩、`⌘C` 复制结果图片、以及直接将列表行或缩略图卡片**拖出到访达 / 飞书 / Figma**。
   - 支持 **列表视图** 与进程内 `ImageIO` 硬件加速的 **高清 Retina 缩略图网格视图** 一键切换，内置历史记录检索与失效文件检测清理。
+  - **全球 8 语种原生本地化**：内置 **简体中文、繁體中文、English、日本語、한국어、Deutsch、Français、Español** 完整支持——默认自动跟随 macOS 系统语言，同时支持在「设置 → 通用」中免重启即时切换界面与字节单位格式。
 - **绝不损坏原图 & 拒绝隐藏磁盘黑洞**
   - 支持「同目录生成 `_min` 副本」、「另存到指定文件夹」与「覆盖原图」三种透明保存模式；
   - 所有写入严格遵循：同目录临时文件 → `fsync` → 校验 `new_size < original_size`（无正收益则丢弃临时文件并标记 `skipped`，原图分毫不改）→ 原子 `rename`；

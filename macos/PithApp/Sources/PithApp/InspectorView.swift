@@ -81,7 +81,7 @@ struct ComparisonTheaterView: View {
                 HStack(spacing: 5) {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 12, weight: .semibold))
-                    Text("返回列表")
+                    Text(L10n.tr("inspector.back_to_list"))
                         .font(.system(size: 13, weight: .medium))
                 }
             }
@@ -137,7 +137,7 @@ struct ComparisonTheaterView: View {
 
                 if subject.canRestore {
                     Button(action: onRestore) {
-                        Label("还原原图", systemImage: "arrow.uturn.backward")
+                        Label(L10n.tr("action.restore_original"), systemImage: "arrow.uturn.backward")
                             .fixedSize()
                     }
                     .buttonStyle(.glass)
@@ -146,7 +146,7 @@ struct ComparisonTheaterView: View {
                 Button {
                     onReveal(subject.afterURL)
                 } label: {
-                    Label("访达", systemImage: "folder")
+                    Label(L10n.tr("action.finder"), systemImage: "folder")
                         .fixedSize()
                 }
                 .buttonStyle(.glass)
@@ -154,7 +154,7 @@ struct ComparisonTheaterView: View {
                 Button {
                     onCopyImage(subject.afterURL)
                 } label: {
-                    Label("复制图片", systemImage: "doc.on.doc")
+                    Label(L10n.tr("action.copy_image"), systemImage: "doc.on.doc")
                         .fixedSize()
                 }
                 .buttonStyle(.glassProminent)
@@ -284,15 +284,15 @@ struct ComparisonTheaterView: View {
                     HStack {
                         if hasDistinctBeforeImage {
                             ComparisonCornerBadge(
-                                title: "压缩前",
+                                title: L10n.tr("inspector.before"),
                                 detail: PithFormatters.bytes(subject.originalSize),
                                 accentGreen: false
                             )
                             .opacity(splitRatio > 0.12 ? 1.0 : 0.25)
                         } else {
                             ComparisonCornerBadge(
-                                title: "原图已覆盖或移除",
-                                detail: "当前仅预览压缩后画面",
+                                title: L10n.tr("inspector.original_missing_title"),
+                                detail: L10n.tr("inspector.original_missing_detail"),
                                 accentGreen: false
                             )
                         }
@@ -300,7 +300,7 @@ struct ComparisonTheaterView: View {
                         Spacer()
 
                         ComparisonCornerBadge(
-                            title: "压缩后",
+                            title: L10n.tr("inspector.after"),
                             detail: subject.savedBytes > 0
                                 ? "\(PithFormatters.bytes(subject.newSize)) (-\(PithFormatters.percent(subject.savedPercent)))"
                                 : PithFormatters.bytes(subject.newSize),
@@ -329,9 +329,9 @@ struct ComparisonTheaterView: View {
     private var zoomControlBar: some View {
         let hintText: String = {
             if !hasDistinctBeforeImage {
-                return zoomScale > 1.01 ? "拖动画面平移查看细节" : "放大检查压缩后细节"
+                return zoomScale > 1.01 ? L10n.tr("inspector.hint_pan_only") : L10n.tr("inspector.hint_zoom_only")
             }
-            return zoomScale > 1.01 ? "拖动画面平移 · 拖动竖线对比" : "左右拖动分割线对比画质"
+            return zoomScale > 1.01 ? L10n.tr("inspector.hint_pan_and_split") : L10n.tr("inspector.hint_drag_split")
         }()
 
         return HStack(spacing: 6) {
@@ -382,7 +382,7 @@ struct ComparisonTheaterView: View {
                         .padding(6)
                 }
                 .buttonStyle(.plain)
-                .help("重置缩放与分割线")
+                .help(L10n.tr("inspector.reset_zoom.help"))
             }
         }
         .padding(.horizontal, 8)

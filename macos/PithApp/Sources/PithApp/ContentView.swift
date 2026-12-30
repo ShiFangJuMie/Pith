@@ -68,7 +68,7 @@ struct ContentView: View {
                         }
                         .padding(.horizontal, 4)
                     }
-                    .help("压缩模式、强度与默认保存方式")
+                    .help(L10n.tr("toolbar.config.help"))
                     .popover(isPresented: $showConfigPopover, arrowEdge: .bottom) {
                         CompressionConfigPopover(
                             preferences: preferences,
@@ -83,16 +83,16 @@ struct ContentView: View {
                     Button {
                         viewModel.pasteFromClipboard()
                     } label: {
-                        Label("粘贴", systemImage: "doc.on.clipboard")
+                        Label(L10n.tr("toolbar.paste"), systemImage: "doc.on.clipboard")
                     }
-                    .help("粘贴剪贴板图片 (⌘V)")
+                    .help(L10n.tr("toolbar.paste.help"))
 
                     Button {
                         viewModel.presentOpenPanel()
                     } label: {
-                        Label("添加", systemImage: "plus")
+                        Label(L10n.tr("toolbar.add"), systemImage: "plus")
                     }
-                    .help("添加图片或文件夹 (⌘O)")
+                    .help(L10n.tr("toolbar.add.help"))
                 }
             }
         }
@@ -166,10 +166,10 @@ private struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
-        .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 235)
+        .navigationSplitViewColumnWidth(min: 185, ideal: 205, max: 245)
         .safeAreaInset(edge: .bottom) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("累计节省")
+                Text(L10n.tr("sidebar.total_saved"))
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
 
@@ -177,7 +177,7 @@ private struct SidebarView: View {
                     .font(.system(size: 20, weight: .bold, design: .rounded).monospacedDigit())
                     .foregroundStyle(.primary)
 
-                Text("已优化 \(viewModel.lifetimeOptimizedCount) 张图片")
+                Text(L10n.fmt("sidebar.optimized_count", viewModel.lifetimeOptimizedCount))
                     .font(.system(size: 11).monospacedDigit())
                     .foregroundStyle(.tertiary)
             }
@@ -209,11 +209,11 @@ private struct WorkspaceDetailView: View {
             } else {
                 VStack(spacing: 0) {
                     CollectionSubheaderBar(
-                        title: "当前队列",
+                        title: L10n.tr("workspace.current_queue"),
                         totalCount: viewModel.items.count,
                         filteredCount: viewModel.filteredWorkspaceItems.count,
                         query: $viewModel.workspaceSearchText,
-                        placeholder: "筛选图片…",
+                        placeholder: L10n.tr("workspace.filter_placeholder"),
                         focusNonce: viewModel.searchFocusNonce,
                         layoutMode: $preferences.itemLayoutMode
                     )
@@ -226,7 +226,7 @@ private struct WorkspaceDetailView: View {
                             Image(systemName: "magnifyingglass")
                                 .font(.system(size: 28, weight: .light))
                                 .foregroundStyle(.tertiary)
-                            Text("无匹配图片")
+                            Text(L10n.tr("workspace.no_match"))
                                 .font(.system(size: 14, weight: .medium))
                                 .foregroundStyle(.secondary)
                         }
@@ -311,7 +311,7 @@ private struct WorkspaceDetailView: View {
                         .strokeBorder(Color.accentColor, lineWidth: 2)
                         .padding(14)
 
-                    Label("松开添加至工作台", systemImage: "plus.circle.fill")
+                    Label(L10n.tr("workspace.drop_overlay"), systemImage: "plus.circle.fill")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 18)
@@ -408,14 +408,14 @@ private struct LiquidDropStageView: View {
             .animation(.spring(response: 0.28, dampingFraction: 0.8), value: isTargeted)
 
             VStack(spacing: 7) {
-                Text(isTargeted ? "松开立即导入" : "拖入或粘贴图片")
+                Text(isTargeted ? L10n.tr("dropstage.release_to_import") : L10n.tr("dropstage.drag_or_paste"))
                     .font(.system(size: 22, weight: .semibold))
                     .tracking(-0.3)
 
                 Text(
                     preferences.qualityMode == .smart
-                        ? "PNG · JPEG · WebP · SVG  ·  智能视觉无损（高压缩率） · Display P3"
-                        : "PNG · JPEG · WebP · SVG  ·  100% 像素级严格无损 · Display P3"
+                        ? L10n.tr("dropstage.subtitle_smart")
+                        : L10n.tr("dropstage.subtitle_lossless")
                 )
                 .font(.system(size: 12.5))
                 .foregroundStyle(.secondary)
@@ -461,14 +461,14 @@ private struct LiquidDropStageView: View {
 
             HStack(spacing: 12) {
                 Button(action: onBrowse) {
-                    Label("选择文件…", systemImage: "folder")
+                    Label(L10n.tr("dropstage.choose_files"), systemImage: "folder")
                         .padding(.horizontal, 6)
                 }
                 .buttonStyle(.glassProminent)
                 .controlSize(.large)
 
                 Button(action: onPaste) {
-                    Label("粘贴剪贴板", systemImage: "doc.on.clipboard")
+                    Label(L10n.tr("dropstage.paste_clipboard"), systemImage: "doc.on.clipboard")
                         .padding(.horizontal, 6)
                 }
                 .buttonStyle(.glass)
@@ -511,7 +511,7 @@ private struct CompletionGlassHeroCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 if summary.optimizedCount > 0 {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("压缩完成")
+                        Text(L10n.tr("hero.done"))
                             .font(.system(size: 14, weight: .semibold))
                             .lineLimit(1)
                             .fixedSize()
@@ -523,20 +523,28 @@ private struct CompletionGlassHeroCard: View {
                             .fixedSize()
                     }
 
-                    Text("\(summary.optimizedCount) 张已优化 · \(PithFormatters.bytes(summary.originalBytes)) → \(PithFormatters.bytes(summary.newBytes)) · \(summary.saveMode.shortTitle)")
-                        .font(.system(size: 12).monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                    Text(
+                        L10n.fmt(
+                            "hero.done_detail",
+                            summary.optimizedCount,
+                            PithFormatters.bytes(summary.originalBytes),
+                            PithFormatters.bytes(summary.newBytes),
+                            summary.saveMode.shortTitle
+                        )
+                    )
+                    .font(.system(size: 12).monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
                 } else if summary.skippedCount > 0 && summary.failedCount == 0 {
-                    Text("已是最优体积")
+                    Text(L10n.tr("hero.already_optimal"))
                         .font(.system(size: 14, weight: .semibold))
                         .lineLimit(1)
-                    Text("\(summary.skippedCount) 张图片无需额外压缩")
+                    Text(L10n.fmt("hero.already_optimal_detail", summary.skippedCount))
                         .font(.system(size: 12))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 } else {
-                    Text("处理结束（\(summary.failedCount) 项失败）")
+                    Text(L10n.fmt("hero.finished_with_failures", summary.failedCount))
                         .font(.system(size: 14, weight: .semibold))
                         .lineLimit(1)
                 }
@@ -547,7 +555,7 @@ private struct CompletionGlassHeroCard: View {
             HStack(spacing: 8) {
                 if summary.primaryOutputURL != nil && summary.failedCount < summary.totalFiles {
                     Button(action: onReveal) {
-                        Label("访达", systemImage: "folder")
+                        Label(L10n.tr("action.finder"), systemImage: "folder")
                             .fixedSize()
                     }
                     .buttonStyle(.glass)
@@ -556,7 +564,7 @@ private struct CompletionGlassHeroCard: View {
 
                 if summary.canRestoreBatch {
                     Button(action: onUndoBatch) {
-                        Label("还原", systemImage: "arrow.uturn.backward")
+                        Label(L10n.tr("action.restore"), systemImage: "arrow.uturn.backward")
                             .fixedSize()
                     }
                     .buttonStyle(.glass)
@@ -671,26 +679,26 @@ private struct AssetTaskCardRow: View {
         .onHover { isHovered = $0 }
         .contextMenu {
             Button(action: onCopy) {
-                Label("复制图片", systemImage: "doc.on.doc")
+                Label(L10n.tr("action.copy_image"), systemImage: "doc.on.doc")
             }
             Button(action: onInspect) {
-                Label("1:1 画质对比", systemImage: "slider.horizontal.below.rectangle")
+                Label(L10n.tr("action.compare_1to1"), systemImage: "slider.horizontal.below.rectangle")
             }
             Button(action: onReveal) {
-                Label("在访达中显示", systemImage: "folder")
+                Label(L10n.tr("action.reveal_in_finder"), systemImage: "folder")
             }
             if item.canRestore {
                 Button(action: onRestore) {
-                    Label("恢复原图", systemImage: "arrow.uturn.backward")
+                    Label(L10n.tr("action.restore_original"), systemImage: "arrow.uturn.backward")
                 }
             }
             Button(action: onRecompress) {
-                Label("重新压缩…", systemImage: "arrow.clockwise")
+                Label(L10n.tr("action.recompress"), systemImage: "arrow.clockwise")
             }
             .disabled(item.state.isRunningOrQueued)
             Divider()
             Button(role: .destructive, action: onRemove) {
-                Label("移除", systemImage: "trash")
+                Label(L10n.tr("action.remove"), systemImage: "trash")
             }
         }
     }
@@ -719,7 +727,7 @@ private struct AssetTaskCardRow: View {
     private var statusPill: some View {
         switch item.state {
         case .queued:
-            Text("排队中")
+            Text(L10n.tr("status.queued"))
                 .font(.system(size: 11.5))
                 .foregroundStyle(.secondary)
 
@@ -743,7 +751,7 @@ private struct AssetTaskCardRow: View {
                 )
 
         case .skipped:
-            Text("已最优")
+            Text(L10n.tr("status.optimal"))
                 .font(.system(size: 11.5, weight: .medium))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 8)
@@ -751,7 +759,7 @@ private struct AssetTaskCardRow: View {
                 .background(Capsule().fill(Color.primary.opacity(0.06)))
 
         case .restored:
-            Text("已还原")
+            Text(L10n.tr("status.restored"))
                 .font(.system(size: 11.5, weight: .medium))
                 .foregroundStyle(Color.accentColor)
                 .padding(.horizontal, 8)
@@ -759,7 +767,7 @@ private struct AssetTaskCardRow: View {
                 .background(Capsule().fill(Color.accentColor.opacity(0.13)))
 
         case .cancelled:
-            Text("已停止")
+            Text(L10n.tr("status.stopped"))
                 .font(.system(size: 11.5))
                 .foregroundStyle(.tertiary)
 
@@ -774,14 +782,14 @@ private struct AssetTaskCardRow: View {
         HStack(spacing: 2) {
             if item.canRestore {
                 Button(action: onRestore) {
-                    Text("还原")
+                    Text(L10n.tr("action.restore"))
                         .font(.system(size: 11, weight: .medium))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 3)
                 }
                 .buttonStyle(.glass)
                 .controlSize(.small)
-                .help("恢复原图")
+                .help(L10n.tr("action.restore_original"))
             }
 
             if item.state.isFinished {
@@ -789,7 +797,7 @@ private struct AssetTaskCardRow: View {
                     HStack(spacing: 3) {
                         Image(systemName: "slider.horizontal.below.square.filled.and.square")
                             .font(.system(size: 10.5))
-                        Text("对比")
+                        Text(L10n.tr("action.compare"))
                             .font(.system(size: 11, weight: .medium))
                     }
                     .padding(.horizontal, 6)
@@ -797,12 +805,12 @@ private struct AssetTaskCardRow: View {
                 }
                 .buttonStyle(.glass)
                 .controlSize(.small)
-                .help("拖动分割线对比压缩前后画质")
+                .help(L10n.tr("action.compare.help"))
 
-                IconGhostButton(icon: "doc.on.doc", help: "复制图片", action: onCopy)
+                IconGhostButton(icon: "doc.on.doc", help: L10n.tr("action.copy_image"), action: onCopy)
             }
 
-            IconGhostButton(icon: "folder", help: "在访达中显示", action: onReveal)
+            IconGhostButton(icon: "folder", help: L10n.tr("action.reveal_in_finder"), action: onReveal)
         }
     }
 }
@@ -840,15 +848,31 @@ private struct FloatingWorkspaceCapsuleBar: View {
             if viewModel.isProcessing {
                 ProgressView()
                     .controlSize(.small)
-                Text("正在处理 \(viewModel.completedCount)/\(viewModel.totalCount) · 已省 \(PithFormatters.bytes(viewModel.totalSavedBytes))")
-                    .font(.system(size: 12.5, weight: .medium).monospacedDigit())
+                Text(
+                    L10n.fmt(
+                        "bar.processing",
+                        viewModel.completedCount,
+                        viewModel.totalCount,
+                        PithFormatters.bytes(viewModel.totalSavedBytes)
+                    )
+                )
+                .font(.system(size: 12.5, weight: .medium).monospacedDigit())
             } else {
                 Image(systemName: "sparkles")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(viewModel.totalSavedBytes > 0 ? Color(nsColor: .systemGreen) : .secondary)
 
-                Text("\(viewModel.completedCount) 项 · \(PithFormatters.bytes(viewModel.totalOriginalBytes)) → \(PithFormatters.bytes(viewModel.totalOriginalBytes - viewModel.totalSavedBytes)) · 省 \(PithFormatters.bytes(viewModel.totalSavedBytes)) (-\(PithFormatters.percent(viewModel.totalSavedPercent)))")
-                    .font(.system(size: 12.5, weight: .medium).monospacedDigit())
+                Text(
+                    L10n.fmt(
+                        "bar.summary",
+                        viewModel.completedCount,
+                        PithFormatters.bytes(viewModel.totalOriginalBytes),
+                        PithFormatters.bytes(viewModel.totalOriginalBytes - viewModel.totalSavedBytes),
+                        PithFormatters.bytes(viewModel.totalSavedBytes),
+                        PithFormatters.percent(viewModel.totalSavedPercent)
+                    )
+                )
+                .font(.system(size: 12.5, weight: .medium).monospacedDigit())
             }
 
             Spacer()
@@ -859,7 +883,7 @@ private struct FloatingWorkspaceCapsuleBar: View {
                         Button(role: .destructive) {
                             viewModel.stopAll()
                         } label: {
-                            Label("停止", systemImage: "stop.fill")
+                            Label(L10n.tr("action.stop"), systemImage: "stop.fill")
                         }
                         .buttonStyle(.glass)
                         .controlSize(.small)
@@ -868,19 +892,19 @@ private struct FloatingWorkspaceCapsuleBar: View {
                             Button {
                                 viewModel.undoLastBatch()
                             } label: {
-                                Label("撤销", systemImage: "arrow.uturn.backward")
+                                Label(L10n.tr("action.undo"), systemImage: "arrow.uturn.backward")
                             }
                             .buttonStyle(.glass)
                             .controlSize(.small)
                         }
 
-                        Button("重压") {
+                        Button(L10n.tr("action.recompress_short")) {
                             viewModel.recompressAll()
                         }
                         .buttonStyle(.glass)
                         .controlSize(.small)
 
-                        Button("清空") {
+                        Button(L10n.tr("action.clear")) {
                             viewModel.clearList()
                         }
                         .buttonStyle(.glass)
@@ -904,7 +928,7 @@ private struct CompressionConfigPopover: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
-                Text("画质模式")
+                Text(L10n.tr("popover.quality_mode"))
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(.secondary)
 
@@ -918,15 +942,15 @@ private struct CompressionConfigPopover: View {
 
                 Text(
                     preferences.qualityMode == .smart
-                        ? "智能色彩量化与感知编码，体积通常缩减 60%~80%"
-                        : "像素与色彩 100% 一致，仅重构熵编码与冗余块"
+                        ? L10n.tr("popover.quality_smart_desc")
+                        : L10n.tr("popover.quality_lossless_desc")
                 )
                 .font(.system(size: 11))
                 .foregroundStyle(.tertiary)
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("压缩强度")
+                Text(L10n.tr("popover.preset"))
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(.secondary)
 
@@ -940,7 +964,7 @@ private struct CompressionConfigPopover: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("默认输出")
+                Text(L10n.tr("popover.default_output"))
                     .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(.secondary)
 
@@ -961,11 +985,11 @@ private struct CompressionConfigPopover: View {
 
             Divider()
 
-            Toggle("拖入图片时先弹窗确认", isOn: $preferences.askBeforeCompress)
+            Toggle(L10n.tr("popover.ask_before_compress"), isOn: $preferences.askBeforeCompress)
                 .font(.system(size: 12))
         }
         .padding(16)
-        .frame(width: 296)
+        .frame(width: 330)
     }
 }
 
@@ -1024,7 +1048,7 @@ private struct CollectionSubheaderBar: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
-            .frame(width: 176)
+            .frame(width: 192)
             .background(
                 Capsule()
                     .fill(Color.primary.opacity(0.045))
@@ -1037,7 +1061,7 @@ private struct CollectionSubheaderBar: View {
                     )
             )
 
-            Picker("视图", selection: $layoutMode) {
+            Picker(L10n.tr("menu.view"), selection: $layoutMode) {
                 ForEach(ItemLayoutMode.allCases) { layout in
                     Image(systemName: layout.iconName)
                         .help(layout.title)
@@ -1047,7 +1071,7 @@ private struct CollectionSubheaderBar: View {
             .labelsHidden()
             .pickerStyle(.segmented)
             .frame(width: 64)
-            .help("切换列表 / 缩略图视图")
+            .help(L10n.tr("subheader.toggle_layout.help"))
         }
         .onChange(of: focusNonce) { _, _ in
             isSearchFocused = true
@@ -1166,26 +1190,26 @@ private struct AssetTaskGridCard: View {
         }
         .contextMenu {
             Button(action: onInspect) {
-                Label("画质对比", systemImage: "slider.horizontal.below.square.filled.and.square")
+                Label(L10n.tr("action.compare_quality"), systemImage: "slider.horizontal.below.square.filled.and.square")
             }
             Button(action: onCopy) {
-                Label("复制图片", systemImage: "doc.on.doc")
+                Label(L10n.tr("action.copy_image"), systemImage: "doc.on.doc")
             }
             Button(action: onReveal) {
-                Label("在访达中显示", systemImage: "folder")
+                Label(L10n.tr("action.reveal_in_finder"), systemImage: "folder")
             }
             if item.canRestore {
                 Button(action: onRestore) {
-                    Label("恢复原图", systemImage: "arrow.uturn.backward")
+                    Label(L10n.tr("action.restore_original"), systemImage: "arrow.uturn.backward")
                 }
             }
             Button(action: onRecompress) {
-                Label("重新压缩…", systemImage: "arrow.clockwise")
+                Label(L10n.tr("action.recompress"), systemImage: "arrow.clockwise")
             }
             .disabled(item.state.isRunningOrQueued)
             Divider()
             Button(role: .destructive, action: onRemove) {
-                Label("移除", systemImage: "trash")
+                Label(L10n.tr("action.remove"), systemImage: "trash")
             }
         }
     }
@@ -1194,7 +1218,7 @@ private struct AssetTaskGridCard: View {
     private var gridStatusBadge: some View {
         switch item.state {
         case .queued:
-            Text("排队中")
+            Text(L10n.tr("status.queued"))
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(Color.white)
                 .padding(.horizontal, 7)
@@ -1222,7 +1246,7 @@ private struct AssetTaskGridCard: View {
                 .background(Capsule().fill(Color.black.opacity(0.68)))
 
         case .skipped:
-            Text("已最优")
+            Text(L10n.tr("status.optimal"))
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(Color.white.opacity(0.9))
                 .padding(.horizontal, 7)
@@ -1230,7 +1254,7 @@ private struct AssetTaskGridCard: View {
                 .background(Capsule().fill(Color.black.opacity(0.58)))
 
         case .restored:
-            Text("已还原")
+            Text(L10n.tr("status.restored"))
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(Color.white)
                 .padding(.horizontal, 7)
@@ -1238,7 +1262,7 @@ private struct AssetTaskGridCard: View {
                 .background(Capsule().fill(Color.accentColor))
 
         case .cancelled:
-            Text("已停止")
+            Text(L10n.tr("status.stopped"))
                 .font(.system(size: 10, weight: .medium))
                 .foregroundStyle(Color.white.opacity(0.8))
                 .padding(.horizontal, 7)
@@ -1265,14 +1289,14 @@ private struct GridOverlayActionCluster: View {
         HStack(spacing: 4) {
             if showCompare {
                 Button(action: onInspect) {
-                    Text("对比")
+                    Text(L10n.tr("action.compare"))
                         .font(.system(size: 10.5, weight: .semibold))
                         .foregroundStyle(Color.white)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3.5)
                 }
                 .buttonStyle(.plain)
-                .help("画质对比")
+                .help(L10n.tr("action.compare_quality"))
             }
 
             Button(action: onCopy) {
@@ -1282,7 +1306,7 @@ private struct GridOverlayActionCluster: View {
                     .frame(width: 23, height: 23)
             }
             .buttonStyle(.plain)
-            .help("复制图片")
+            .help(L10n.tr("action.copy_image"))
 
             Button(action: onReveal) {
                 Image(systemName: "folder")
@@ -1291,7 +1315,7 @@ private struct GridOverlayActionCluster: View {
                     .frame(width: 23, height: 23)
             }
             .buttonStyle(.plain)
-            .help("在访达中显示")
+            .help(L10n.tr("action.reveal_in_finder"))
         }
         .padding(.horizontal, 4)
         .padding(.vertical, 2)
@@ -1309,11 +1333,11 @@ private struct HistoryDetailView: View {
         VStack(spacing: 0) {
             if !viewModel.history.isEmpty {
                 CollectionSubheaderBar(
-                    title: "历史记录",
+                    title: L10n.tr("section.history"),
                     totalCount: viewModel.history.count,
                     filteredCount: viewModel.filteredHistory.count,
                     query: $viewModel.historySearchText,
-                    placeholder: "搜索历史文件…",
+                    placeholder: L10n.tr("history.search_placeholder"),
                     focusNonce: viewModel.searchFocusNonce,
                     layoutMode: $preferences.itemLayoutMode
                 )
@@ -1327,7 +1351,7 @@ private struct HistoryDetailView: View {
                     Image(systemName: "clock")
                         .font(.system(size: 30, weight: .light))
                         .foregroundStyle(.tertiary)
-                    Text(viewModel.history.isEmpty ? "暂无历史记录" : "无匹配结果")
+                    Text(viewModel.history.isEmpty ? L10n.tr("history.empty") : L10n.tr("history.no_match"))
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(.secondary)
                 }
@@ -1380,17 +1404,17 @@ private struct HistoryDetailView: View {
         .safeAreaBar(edge: .bottom) {
             if !viewModel.history.isEmpty {
                 HStack(spacing: 10) {
-                    Text("共 \(viewModel.history.count) 条记录 · 累计节省 \(PithFormatters.bytes(viewModel.lifetimeSavedBytes))")
+                    Text(L10n.fmt("history.summary", viewModel.history.count, PithFormatters.bytes(viewModel.lifetimeSavedBytes)))
                         .font(.system(size: 12.5, weight: .medium).monospacedDigit())
                     Spacer()
                     if viewModel.missingHistoryCount > 0 {
-                        Button("清理失效记录 (\(viewModel.missingHistoryCount))") {
+                        Button(L10n.fmt("history.clean_missing", viewModel.missingHistoryCount)) {
                             viewModel.pruneMissingHistoryRecords()
                         }
                         .buttonStyle(.glass)
                         .controlSize(.small)
                     }
-                    Button("清空历史") {
+                    Button(L10n.tr("history.clear_all")) {
                         viewModel.clearHistory()
                     }
                     .buttonStyle(.glass)
@@ -1441,7 +1465,7 @@ private struct HistoryGlassRow: View {
                         .background(Capsule().fill(Color.primary.opacity(0.07)))
 
                     if !exists {
-                        Text("文件已移除")
+                        Text(L10n.tr("status.missing_file"))
                             .font(.system(size: 10, weight: .semibold))
                             .foregroundStyle(Color.orange)
                             .lineLimit(1)
@@ -1483,12 +1507,12 @@ private struct HistoryGlassRow: View {
                     .padding(.vertical, 3)
                     .background(Capsule().fill(Color(nsColor: .systemGreen).opacity(exists ? 0.14 : 0.08)))
             } else if record.isRestored {
-                Text("已还原")
+                Text(L10n.tr("status.restored"))
                     .font(.system(size: 11.5, weight: .medium))
                     .foregroundStyle(Color.accentColor)
                     .fixedSize()
             } else {
-                Text(record.status == "skipped" ? "已最优" : "失败")
+                Text(record.status == "skipped" ? L10n.tr("status.optimal") : L10n.tr("status.failed"))
                     .font(.system(size: 11.5))
                     .foregroundStyle(record.status == "skipped" ? Color.secondary : Color.red)
                     .fixedSize()
@@ -1497,18 +1521,18 @@ private struct HistoryGlassRow: View {
             HStack(spacing: 3) {
                 if record.canRestore {
                     Button(action: onRestore) {
-                        Text("还原")
+                        Text(L10n.tr("action.restore"))
                             .font(.system(size: 11, weight: .medium))
                             .padding(.horizontal, 6)
                             .padding(.vertical, 3)
                     }
                     .buttonStyle(.glass)
                     .controlSize(.small)
-                    .help("恢复原图")
+                    .help(L10n.tr("action.restore_original"))
                 }
 
                 Button(action: onInspect) {
-                    Text("对比")
+                    Text(L10n.tr("action.compare"))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundStyle(exists ? Color.primary : Color.secondary)
                         .padding(.horizontal, 6)
@@ -1516,13 +1540,13 @@ private struct HistoryGlassRow: View {
                 }
                 .buttonStyle(.glass)
                 .controlSize(.small)
-                .help(exists ? "拖动分割线对比画质" : "文件已被移动或删除")
+                .help(exists ? L10n.tr("action.compare.help") : L10n.tr("action.file_missing.help"))
 
-                IconGhostButton(icon: "doc.on.doc", help: "复制图片", action: onCopy)
-                IconGhostButton(icon: "folder", help: "在访达中显示", action: onReveal)
+                IconGhostButton(icon: "doc.on.doc", help: L10n.tr("action.copy_image"), action: onCopy)
+                IconGhostButton(icon: "folder", help: L10n.tr("action.reveal_in_finder"), action: onReveal)
 
                 if !exists {
-                    IconGhostButton(icon: "xmark", help: "移除此失效记录", action: onRemove)
+                    IconGhostButton(icon: "xmark", help: L10n.tr("action.remove_missing.help"), action: onRemove)
                 }
             }
             .fixedSize()
@@ -1542,22 +1566,22 @@ private struct HistoryGlassRow: View {
         .onTapGesture(count: 1, perform: onSelect)
         .contextMenu {
             Button(action: onInspect) {
-                Label("画质对比", systemImage: "slider.horizontal.below.square.filled.and.square")
+                Label(L10n.tr("action.compare_quality"), systemImage: "slider.horizontal.below.square.filled.and.square")
             }
             Button(action: onCopy) {
-                Label("复制图片", systemImage: "doc.on.doc")
+                Label(L10n.tr("action.copy_image"), systemImage: "doc.on.doc")
             }
             Button(action: onReveal) {
-                Label("在访达中显示", systemImage: "folder")
+                Label(L10n.tr("action.reveal_in_finder"), systemImage: "folder")
             }
             if record.canRestore {
                 Button(action: onRestore) {
-                    Label("恢复原图", systemImage: "arrow.uturn.backward")
+                    Label(L10n.tr("action.restore_original"), systemImage: "arrow.uturn.backward")
                 }
             }
             Divider()
             Button(role: .destructive, action: onRemove) {
-                Label("从历史记录移除", systemImage: "trash")
+                Label(L10n.tr("action.remove_from_history"), systemImage: "trash")
             }
         }
     }
@@ -1593,7 +1617,7 @@ private struct HistoryGridCard: View {
                             .background(Capsule().fill(Color.black.opacity(0.56)))
 
                         if !exists {
-                            Text("已移除")
+                            Text(L10n.tr("status.removed_short"))
                                 .font(.system(size: 9.5, weight: .bold))
                                 .foregroundStyle(Color.white)
                                 .padding(.horizontal, 6.5)
@@ -1611,14 +1635,14 @@ private struct HistoryGridCard: View {
                                 .padding(.vertical, 2.5)
                                 .background(Capsule().fill(Color.black.opacity(0.68)))
                         } else if record.isRestored {
-                            Text("已还原")
+                            Text(L10n.tr("status.restored"))
                                 .font(.system(size: 10, weight: .semibold))
                                 .foregroundStyle(Color.white)
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2.5)
                                 .background(Capsule().fill(Color.accentColor))
                         } else {
-                            Text(record.status == "skipped" ? "已最优" : "失败")
+                            Text(record.status == "skipped" ? L10n.tr("status.optimal") : L10n.tr("status.failed"))
                                 .font(.system(size: 10, weight: .semibold))
                                 .foregroundStyle(Color.white)
                                 .padding(.horizontal, 7)
@@ -1694,22 +1718,22 @@ private struct HistoryGridCard: View {
         }
         .contextMenu {
             Button(action: onInspect) {
-                Label("画质对比", systemImage: "slider.horizontal.below.square.filled.and.square")
+                Label(L10n.tr("action.compare_quality"), systemImage: "slider.horizontal.below.square.filled.and.square")
             }
             Button(action: onCopy) {
-                Label("复制图片", systemImage: "doc.on.doc")
+                Label(L10n.tr("action.copy_image"), systemImage: "doc.on.doc")
             }
             Button(action: onReveal) {
-                Label("在访达中显示", systemImage: "folder")
+                Label(L10n.tr("action.reveal_in_finder"), systemImage: "folder")
             }
             if record.canRestore {
                 Button(action: onRestore) {
-                    Label("恢复原图", systemImage: "arrow.uturn.backward")
+                    Label(L10n.tr("action.restore_original"), systemImage: "arrow.uturn.backward")
                 }
             }
             Divider()
             Button(role: .destructive, action: onRemove) {
-                Label("从历史记录移除", systemImage: "trash")
+                Label(L10n.tr("action.remove_from_history"), systemImage: "trash")
             }
         }
     }
@@ -1752,25 +1776,38 @@ private struct DropConfirmSheet: View {
 
                     if let est = currentEstimate {
                         HStack(spacing: 6) {
-                            Text("\(PithFormatters.bytes(est.totalInputBytes)) → 预估 \(PithFormatters.bytes(est.estimatedMinBytes)) ~ \(PithFormatters.bytes(est.estimatedMaxBytes))")
-                                .font(.system(size: 12).monospacedDigit())
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
+                            Text(
+                                L10n.fmt(
+                                    "sheet.estimate_range",
+                                    PithFormatters.bytes(est.totalInputBytes),
+                                    PithFormatters.bytes(est.estimatedMinBytes),
+                                    PithFormatters.bytes(est.estimatedMaxBytes)
+                                )
+                            )
+                            .font(.system(size: 12).monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
 
                             if est.isNearlyOptimal {
-                                Text("已接近最优")
+                                Text(L10n.tr("sheet.nearly_optimal"))
                                     .font(.system(size: 10.5, weight: .semibold))
                                     .foregroundStyle(.secondary)
                                     .padding(.horizontal, 7)
                                     .padding(.vertical, 2)
                                     .background(Capsule().fill(Color.primary.opacity(0.08)))
                             } else {
-                                Text("约省 \(Int(est.minSavedPercent.rounded()))%~\(Int(est.maxSavedPercent.rounded()))%")
-                                    .font(.system(size: 11, weight: .bold, design: .rounded).monospacedDigit())
-                                    .foregroundStyle(Color(nsColor: .systemGreen))
-                                    .padding(.horizontal, 7.5)
-                                    .padding(.vertical, 2)
-                                    .background(Capsule().fill(Color(nsColor: .systemGreen).opacity(0.14)))
+                                Text(
+                                    L10n.fmt(
+                                        "sheet.estimated_savings",
+                                        Int(est.minSavedPercent.rounded()),
+                                        Int(est.maxSavedPercent.rounded())
+                                    )
+                                )
+                                .font(.system(size: 11, weight: .bold, design: .rounded).monospacedDigit())
+                                .foregroundStyle(Color(nsColor: .systemGreen))
+                                .padding(.horizontal, 7.5)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(Color(nsColor: .systemGreen).opacity(0.14)))
                             }
                         }
                     } else if request.totalPreviewBytes > 0 {
@@ -1819,20 +1856,20 @@ private struct DropConfirmSheet: View {
             }
 
             HStack {
-                Toggle("记住选择，下次直接压缩", isOn: $dontAskAgain)
+                Toggle(L10n.tr("sheet.remember_choice"), isOn: $dontAskAgain)
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
 
                 Spacer()
 
-                Button("取消", role: .cancel, action: onCancel)
+                Button(L10n.tr("action.cancel"), role: .cancel, action: onCancel)
                     .buttonStyle(.glass)
                     .keyboardShortcut(.cancelAction)
 
                 Button {
                     onConfirm(selectedMode, selectedQualityMode, selectedPreset, dontAskAgain)
                 } label: {
-                    Text("开始压缩")
+                    Text(L10n.tr("sheet.start_compress"))
                         .padding(.horizontal, 8)
                 }
                 .buttonStyle(.glassProminent)
@@ -1841,7 +1878,7 @@ private struct DropConfirmSheet: View {
             .padding(.top, 2)
         }
         .padding(20)
-        .frame(width: 520)
+        .frame(width: 540)
         .onAppear {
             selectedMode = preferences.saveMode
             selectedQualityMode = preferences.qualityMode
@@ -1890,7 +1927,7 @@ private struct ConfirmModeCard: View {
 
             if isSelected && mode == .copyWithSuffix {
                 HStack(spacing: 6) {
-                    Text("后缀")
+                    Text(L10n.tr("sheet.suffix"))
                         .font(.system(size: 11.5))
                         .foregroundStyle(.secondary)
                     TextField("_min", text: $preferences.copySuffix)
@@ -1905,7 +1942,7 @@ private struct ConfirmModeCard: View {
                 HStack(spacing: 8) {
                     Text(
                         preferences.customOutputDirPath.isEmpty
-                            ? "未选择文件夹"
+                            ? L10n.tr("sheet.no_folder_selected")
                             : (preferences.customOutputDirPath as NSString).abbreviatingWithTildeInPath
                     )
                     .font(.system(size: 11.5))
@@ -1913,7 +1950,7 @@ private struct ConfirmModeCard: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
 
-                    Button("选择…", action: onPickOutputFolder)
+                    Button(L10n.tr("action.choose_ellipsis"), action: onPickOutputFolder)
                         .controlSize(.small)
                 }
                 .padding(.leading, 24)
@@ -1922,7 +1959,7 @@ private struct ConfirmModeCard: View {
             if isSelected && mode == .overwriteOriginal {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 8) {
-                        Text("备份")
+                        Text(L10n.tr("sheet.backup"))
                             .font(.system(size: 11.5))
                             .foregroundStyle(.secondary)
 
@@ -1933,7 +1970,7 @@ private struct ConfirmModeCard: View {
                         }
                         .labelsHidden()
                         .pickerStyle(.segmented)
-                        .frame(width: 248)
+                        .frame(minWidth: 248, maxWidth: 340)
                         .onChange(of: preferences.backupStrategy) { _, next in
                             if next == .customDir && !preferences.hasValidCustomBackupFolder {
                                 onPickBackupFolder()
@@ -1945,7 +1982,7 @@ private struct ConfirmModeCard: View {
                         HStack(spacing: 8) {
                             Text(
                                 preferences.customBackupDirPath.isEmpty
-                                    ? "未选择备份目录"
+                                    ? L10n.tr("sheet.no_backup_dir")
                                     : (preferences.customBackupDirPath as NSString).abbreviatingWithTildeInPath
                             )
                             .font(.system(size: 11.5))
@@ -1953,7 +1990,7 @@ private struct ConfirmModeCard: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
 
-                            Button("选择…", action: onPickBackupFolder)
+                            Button(L10n.tr("action.choose_ellipsis"), action: onPickBackupFolder)
                                 .controlSize(.small)
                         }
                     }
