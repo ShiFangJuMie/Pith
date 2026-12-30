@@ -62,16 +62,17 @@ Formats are detected via magic bytes and container structure rather than trustin
 ### Build & Install
 
 ```bash
-# Run the full bit-exact lossless test suite and CLI / NDJSON worker integration tests
-# (--release reuses release artifacts for faster execution and lower disk usage)
-cargo test --release --workspace
+# Incremental Apple Silicon (arm64) Release build + auto-install to /Applications/Pith.app
+make build
 
-# Build the static Rust engine + native SwiftUI client, ad-hoc codesign, and install to /Applications/Pith.app
-# (Pass --no-install to only output dist/Pith.app without copying to /Applications)
-./scripts/build-app.sh
+# Run full bit-exact lossless & NDJSON worker integration tests (uses external DerivedData cache)
+make test
 
-# Launch Pith.app
-open /Applications/Pith.app
+# Build into ./dist/Pith.app without modifying /Applications
+make build-only
+
+# Optional cold-archive cleanup of external Xcode DerivedData caches (not needed during active dev)
+make clean-derived
 ```
 
 ---

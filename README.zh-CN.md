@@ -62,16 +62,17 @@
 ### 一键构建与安装
 
 ```bash
-# 运行全量像素级无损断言与 CLI / NDJSON Worker 集成测试
-# （--release 复用正式版编译缓存，执行更快且免去双份依赖占用）
-cargo test --release --workspace
+# 日常增量编译（Apple Silicon arm64）并自动部署至 /Applications/Pith.app
+make build
 
-# 一键构建 Rust 静态引擎 + SwiftUI 原生客户端、签名校验并自动安装至 /Applications/Pith.app
-# （若仅需输出到 dist/Pith.app 而不安装到系统应用程序目录，可传 --no-install）
-./scripts/build-app.sh
+# 运行全量像素级无损断言与 CLI / Worker 集成测试（复用系统 DerivedData 缓存，源码目录零污染）
+make test
 
-# 启动 Pith.app
-open /Applications/Pith.app
+# 仅构建到 ./dist/Pith.app 而不写入 /Applications
+make build-only
+
+# 长期封版停工时按需一键回收系统 DerivedData 缓存（日常开发无需执行）
+make clean-derived
 ```
 
 ---

@@ -5,8 +5,8 @@ use std::fs;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
-fn pith_bin() -> &'static str {
-    env!("CARGO_BIN_EXE_pith")
+fn pith_bin() -> String {
+    std::env::var("CARGO_BIN_EXE_pith").unwrap_or_else(|_| env!("CARGO_BIN_EXE_pith").to_string())
 }
 
 fn sample_bloated_svg() -> Vec<u8> {

@@ -133,7 +133,13 @@ private enum ThumbnailLoader {
             }
         }
 
-        // 2. Fallback for vector SVG or special formats via QuickLook & AppKit
+        // 2. Vector SVG & fallback formats: prefer AppKit native CoreSVG (`NSImage`) first so third-party
+        //    QuickLook code/XML extensions never hijack SVG vector thumbnails.
+        if isSVG, let direct = NSImage(contentsOf: url) {
+            ThumbnailCache.shared.insert(direct, for: cacheKey)
+            return direct
+        }
+
         let req = QLThumbnailGenerator.Request(
             fileAt: url,
             size: CGSize(width: maxPointSize, height: maxPointSize),
