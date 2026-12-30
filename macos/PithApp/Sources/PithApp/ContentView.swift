@@ -549,8 +549,7 @@ private struct CompletionGlassHeroCard: View {
                         .lineLimit(1)
                 }
             }
-
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             HStack(spacing: 8) {
                 if summary.primaryOutputURL != nil && summary.failedCount < summary.totalFiles {

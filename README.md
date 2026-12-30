@@ -21,13 +21,13 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/assets/screenshot-grid.png" width="100%" alt="Pith Retina Grid Workspace" />
+  <img src="docs/assets/screenshot-grid-en.png" width="100%" alt="Pith Retina Grid Workspace" />
   <br />
   <sub><strong>Hardware-Accelerated Retina Grid View</strong> — Batch optimization across PNG, JPEG, WebP, and SVG with instant savings badges</sub>
 </p>
 
 <p align="center">
-  <img src="docs/assets/screenshot-compare.png" width="100%" alt="Pith Split-Slider Before/After Quality Inspector" />
+  <img src="docs/assets/screenshot-compare-en.png" width="100%" alt="Pith Split-Slider Before/After Quality Inspector" />
   <br />
   <sub><strong>Full-Canvas Before / After Split-Slider Inspector</strong> — 1× / 2× / 4× pixel zoom &amp; drag-to-pan with Display P3 color preservation</sub>
 </p>
@@ -35,12 +35,12 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/screenshot-estimate.png" width="100%" alt="Sub-2ms Pre-Compression Size Estimation" />
+      <img src="docs/assets/screenshot-estimate-en.png" width="100%" alt="Sub-2ms Pre-Compression Size Estimation" />
       <br />
       <sub><strong>&lt; 2 ms Pre-Compression Size Estimation</strong> &amp; transparent save modes</sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/assets/screenshot-workspace.png" width="100%" alt="Compact Batch Queue List View" />
+      <img src="docs/assets/screenshot-workspace-en.png" width="100%" alt="Compact Batch Queue List View" />
       <br />
       <sub><strong>Compact Queue List View</strong> — Drag rows directly out to Finder, Lark, or Figma</sub>
     </td>
